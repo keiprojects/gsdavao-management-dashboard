@@ -1,0 +1,29 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\RoleName;
+use App\Models\User;
+// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        // User::factory(10)->create();
+
+        $this->call(AccessControlSeeder::class);
+        $this->call(FundSeeder::class);
+
+        $user = User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+        ]);
+
+        $user->assignRole(RoleName::SuperAdmin);
+    }
+}
