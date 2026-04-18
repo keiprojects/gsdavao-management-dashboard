@@ -1,7 +1,7 @@
 # Epics And Stories
 
-**Version:** 1.6  
-**Last Updated:** April 17, 2026
+**Version:** 1.7  
+**Last Updated:** April 18, 2026
 
 ---
 
@@ -20,6 +20,7 @@
 11. [Epic 7: Dashboard Analytics And Reporting](#epic-7-dashboard-analytics-and-reporting)
 12. [Epic 8: Hardening Auditability And Operational Polish](#epic-8-hardening-auditability-and-operational-polish)
 13. [Epic 9: Ministries And Volunteer Scheduling](#epic-9-ministries-and-volunteer-scheduling)
+14. [Epic 10: Church Finance Ledger And Sunday Offering Tracking](#epic-10-church-finance-ledger-and-sunday-offering-tracking)
 
 ---
 
@@ -87,6 +88,10 @@ Every implementation task should map back to a story in this file. If the work d
 ### Phase 9: Ministries And Volunteer Scheduling
 
 - Epic 9
+
+### Phase 10: Finance Ledger And Offering Tracking
+
+- Epic 10
 
 ---
 
@@ -922,4 +927,153 @@ Every implementation task should map back to a story in this file. If the work d
 - Required verification:
   - volunteer assignment feature tests
   - event, ministry, and member feature tests where affected
+  - `npm run build`
+
+---
+
+## Epic 10: Church Finance Ledger And Sunday Offering Tracking
+
+**Goal:** expand finance visibility beyond donations so admins can review church income, expenses, and anonymous Sunday basket giving.
+
+**Entry condition:** Epic 9 is complete and the existing donations module is stable.  
+**Exit condition:** finance-authorized staff can record income, Sunday offering batch totals, expenses, and dashboard-ready finance summaries.
+
+### E10-S01: Create Finance Ledger Foundation
+
+- Status: Planned
+- Objective: Introduce a finance ledger model that can track church income and expenses beyond donation records.
+- Problem this solves: admins need to review both money coming in and money going out, not only online or member-linked donations.
+- In scope:
+  - finance transaction model
+  - income and expense direction
+  - fund or category association
+  - amount, transaction date, payment method, reference, notes, and recorded-by user
+  - finance authorization policy
+  - basic finance list view
+- Out of scope:
+  - bank reconciliation
+  - accounting exports
+  - receipt generation
+  - payroll
+- Dependencies:
+  - Epic 9 complete
+- Acceptance criteria:
+  - finance-authorized staff can view ledger entries
+  - income and expense entries are clearly distinguished
+  - transactions can optionally relate to existing funds
+  - unauthorized staff cannot access finance ledger screens
+  - tests cover authorization, validation, and listing behavior
+- Deliverables:
+  - finance ledger schema
+  - finance model and policy
+  - finance index page
+  - finance feature tests
+- Required verification:
+  - finance feature tests
+  - dashboard tests if navigation or capabilities change
+  - `npm run build`
+
+### E10-S02: Record Sunday Offering Batch Totals
+
+- Status: Planned
+- Objective: Let finance staff record anonymous Sunday basket collections as counted batch totals.
+- Problem this solves: church members may give tithes and offerings in a basket without envelopes or names, so the system needs a non-donor-specific way to record offline giving.
+- In scope:
+  - offering batch or count session model
+  - service date and optional attendance or event relationship
+  - batch total amount
+  - allocation to funds such as Tithes, Offering, Missions, Building Fund, or Other
+  - payment method defaulting to cash
+  - counted-by and recorded-by staff tracking
+  - notes and reference fields
+- Out of scope:
+  - requiring donor or member identity
+  - envelope tracking
+  - individual bill or coin denomination counting
+  - member giving statements for anonymous gifts
+- Dependencies:
+  - E10-S01
+- Acceptance criteria:
+  - finance staff can record one or more anonymous batch totals for a service date
+  - batch totals create or appear as income in the finance ledger
+  - batch entries do not require a member or donor name
+  - summaries include offline cash giving alongside online or member-linked donations
+  - tests cover anonymous batch creation, fund allocation, and permissions
+- Deliverables:
+  - offering batch schema and workflow
+  - finance UI for recording Sunday basket totals
+  - aggregate updates for giving and finance summaries
+- Required verification:
+  - finance or offering feature tests
+  - donation summary regression tests
+  - `npm run build`
+
+### E10-S03: Add Expense Recording And Review
+
+- Status: Planned
+- Objective: Allow finance staff to record church expenses and review outgoing money.
+- Problem this solves: admins need visibility into church spending, reimbursements, bills, ministry expenses, and operational costs.
+- In scope:
+  - expense creation flow
+  - expense categories
+  - payee, vendor, or source text
+  - fund or category allocation
+  - amount, date, payment method, reference, and notes
+  - read-only expense detail page
+- Out of scope:
+  - approvals
+  - reimbursement workflow
+  - attachment uploads
+  - recurring expenses
+  - vendor management
+- Dependencies:
+  - E10-S01
+- Acceptance criteria:
+  - finance-authorized staff can record expense entries
+  - expenses reduce net finance totals in reports
+  - expenses can be grouped by category, fund, or date
+  - unauthorized staff are blocked
+  - tests cover validation, authorization, and summary behavior
+- Deliverables:
+  - expense create and review workflow
+  - expense category support
+  - finance summary updates
+- Required verification:
+  - finance feature tests
+  - summary aggregate tests
+  - `npm run build`
+
+### E10-S04: Build Finance Dashboard Summaries
+
+- Status: Planned
+- Objective: Show finance-authorized admins practical summaries of income, expenses, and net movement.
+- Problem this solves: raw finance records are not enough for admin oversight.
+- In scope:
+  - total income
+  - total expenses
+  - net movement for selected date windows
+  - giving totals including online donations and Sunday offering batches
+  - expense totals by category or fund
+  - dashboard finance card updates
+- Out of scope:
+  - formal accounting statements
+  - downloadable reports
+  - budget variance reporting
+  - bank reconciliation
+- Dependencies:
+  - E10-S02
+  - E10-S03
+- Acceptance criteria:
+  - finance summaries match stored transaction data
+  - dashboard finance values remain restricted to finance-authorized staff
+  - selected date windows affect income, expense, and net totals correctly
+  - empty states are useful when no finance records exist
+  - tests cover aggregate accuracy and role restrictions
+- Deliverables:
+  - finance summary action
+  - finance dashboard props and types
+  - dashboard and finance page summary widgets
+- Required verification:
+  - finance aggregate tests
+  - dashboard feature tests
   - `npm run build`

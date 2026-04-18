@@ -1,7 +1,7 @@
 # Church Admin Dashboard Architecture
 
-**Version:** 1.9  
-**Last Updated:** April 17, 2026  
+**Version:** 2.0  
+**Last Updated:** April 18, 2026  
 **Stack:** Laravel 13 + Inertia v3 + React 19 + TypeScript + Tailwind 4 + Fortify + Wayfinder + Boost
 
 ---
@@ -85,6 +85,8 @@ The repository now includes the Phase 1 church-admin shell built on top of the L
 ### What Does Not Exist Yet
 
 - church-specific reporting contracts outside the people domain
+- finance ledger records for expenses and non-donation income
+- anonymous Sunday offering batch tracking for basket collections
 - advanced volunteer availability, rotations, confirmations, and non-member volunteer records
 
 This matters because the architecture must support an **incremental migration** from starter-kit structure rather than assuming a greenfield app.
@@ -112,6 +114,13 @@ The first post-v1 module set is now implemented:
 
 1. Ministries
 2. Volunteer scheduling
+
+The next planned post-v1 module set expands church finance tracking:
+
+1. Finance ledger
+2. Sunday offering batch tracking
+3. Expense recording
+4. Finance dashboard summaries
 
 ### Primary Users
 
@@ -290,6 +299,7 @@ resources/js/
       attendance/
       events/
       donations/
+      finance/
       access/
   components/
     admin/
@@ -300,6 +310,7 @@ resources/js/
       attendance/
       events/
       donations/
+      finance/
       access/
   layouts/
     app/
@@ -311,6 +322,7 @@ resources/js/
     attendance.ts
     events.ts
     donations.ts
+    finance.ts
     access.ts
 ```
 
@@ -465,6 +477,28 @@ This section defines the intended responsibility of each business module.
 - finance-oriented access controls
 - giving summaries for dashboard and finance review
 
+**Planned direction:** donations remain the detailed giving workflow for online giving, donor-name gifts, and member-linked gifts. Anonymous Sunday basket collections should be handled by the Finance module as offering batch income instead of forcing every cash gift into an individual donor record.
+
+### Finance
+
+**Purpose:** track church money in and money out for finance-authorized staff.
+
+**Includes:**
+
+- finance ledger entries
+- income and expense direction
+- anonymous Sunday offering batch totals
+- expense categories
+- fund allocation
+- payment references
+- finance summaries for dashboard and review
+
+**Planned boundaries:**
+
+- use batch totals for basket tithes and offerings when donor identity is not collected
+- keep donation records available for online, named, and member-linked giving
+- avoid full accounting-platform scope until ledger, offering batches, expenses, and summaries are stable
+
 ### Auditability And Hardening
 
 **Purpose:** make sensitive administrative operations reviewable and safer.
@@ -492,6 +526,7 @@ Use `/admin/...` for church operations. Keep auth and personal settings separate
 - `/admin/attendance`
 - `/admin/events`
 - `/admin/donations`
+- `/admin/finance`
 - `/admin/ministries`
 - `/admin/access/users`
 - `/admin/access/roles`
@@ -528,6 +563,14 @@ Use `/admin/...` for church operations. Keep auth and personal settings separate
 - `donations.create`
 - `donations.store`
 - `donations.show`
+- `finance.index`
+- `finance.create`
+- `finance.store`
+- `finance.show`
+- `finance.offering-batches.create`
+- `finance.offering-batches.store`
+- `finance.expenses.create`
+- `finance.expenses.store`
 - `ministries.index`
 - `ministries.create`
 - `ministries.store`
@@ -573,6 +616,7 @@ Use **role-based access control first**, with gates or explicit permissions bene
 - The current Phase 2 baseline uses seeded roles and permissions plus gates for route-level module protection before full policy coverage is introduced.
 - Shared `admin.can` Inertia props now expose module visibility plus people, attendance, event, ministry, donation, access-management write, and audit-log review capabilities to every admin page.
 - Donations are protected by finance-oriented view/manage permissions and expose list, create, and review flows to authorized staff.
+- Planned finance ledger, offering batch, and expense workflows should use finance-oriented permissions and leave audit records for sensitive write actions.
 - Audit logs are protected by `audit-logs.view`, exposed through `admin.can.auditLogs`, and reachable under `/admin/access/audit-logs` for authorized church administrators.
 - Ministries are protected by `ministries.view` and `ministries.manage`, exposed through `admin.can.ministries` and `admin.can.manageMinistries`.
 - Volunteer assignment writes are protected by ministry management permissions until more granular assignment permissions are justified.
@@ -607,6 +651,9 @@ This is a planning-level model outline, not final schema.
 - `volunteer_assignments`: event-level ministry volunteer assignments
 - `funds`: donation categories or allocation buckets
 - `donations`: giving records
+- `finance_transactions`: planned ledger entries for income and expenses
+- `offering_batches`: planned counted totals for anonymous Sunday basket giving
+- `expense_categories`: planned grouping records for church expenses
 - `audit_logs`: reviewable operational history
 
 ### Important Relationship Direction
@@ -625,6 +672,9 @@ This is a planning-level model outline, not final schema.
 - a `fund` can have many donations
 - a `member` can have many donations when giving is linked to a member record
 - a `user` can record many donations through `recorded_by_user_id`
+- a finance transaction belongs to the user who recorded it and may belong to a fund or category
+- an offering batch records anonymous service-date giving totals and should appear as ledger income
+- expenses should reduce net finance movement without changing historical donation records
 - a `user` can have many `audit_logs` as the actor for sensitive administrative actions
 - an `audit_log` may morph to the changed model through nullable `auditable_type` and `auditable_id`
 
@@ -685,6 +735,19 @@ Locking prop shape conventions early reduces churn between stories.
 - `counts`
 - `fundTotals`
 - `dateSummaries`
+- `can`
+
+### Finance Module Prop Categories
+
+- `filters`
+- `transactions`
+- `offeringBatches`
+- `expenses`
+- `counts`
+- `incomeTotals`
+- `expenseTotals`
+- `netMovement`
+- `fundTotals`
 - `can`
 
 ### Audit Log Module Prop Categories
@@ -816,6 +879,12 @@ The donations module now uses explicit `funds` and `donations` tables. A donatio
 
 Donation write behavior is intentionally limited to creation for v1 Phase 6. Detail pages are read-only review screens; edit, deletion, receipt generation, exports, and payment gateway integration remain later-scope work.
 
+### Finance Ledger And Offering Tracking
+
+Epic 10 should expand finance from donation-only records into ledger-oriented tracking for income, expenses, and Sunday offering batches. Anonymous basket tithes and offerings should be recorded as counted batch totals by service date and fund, without requiring envelopes, donor names, or member links.
+
+Existing donations remain the source for online, named, or member-linked giving. Finance summaries should combine relevant donation income and offering batch income while keeping expense tracking separate enough to calculate total income, total expenses, and net movement for date windows.
+
 ---
 
 ## Laravel Boost Workflow
@@ -902,6 +971,13 @@ This section mirrors the roadmap at a high level.
 - event ministry relationship conversion
 - event-level volunteer assignments
 
+### Phase 10: Finance Ledger And Offering Tracking
+
+- finance ledger foundation
+- anonymous Sunday offering batch totals
+- expense recording and review
+- finance dashboard summaries
+
 ---
 
 ## Non-Goals For V1
@@ -910,7 +986,7 @@ This section mirrors the roadmap at a high level.
 - public member portal
 - native mobile app clients from this repo
 - advanced workflow automation
-- full accounting features
+- formal accounting platform features beyond the planned finance ledger
 - complex event recurrence engine
 - external payment gateway integration
 - non-member volunteer records
