@@ -95,7 +95,7 @@ export default function AttendanceShow({
                             </div>
                         </div>
 
-                        <Card className="border-white/70 bg-white/85 py-0 shadow-sm dark:border-white/10 dark:bg-black/20">
+                        <Card className="border-white/70 bg-white/85 shadow-sm dark:border-white/10 dark:bg-black/20">
                             <CardHeader>
                                 <CardTitle>Session total</CardTitle>
                                 <CardDescription>
@@ -130,27 +130,41 @@ export default function AttendanceShow({
                         title="Members"
                         value={session.memberCount}
                         status={session.memberCount > 0 ? 'within' : 'observe'}
-                        range={session.memberCount > 0 ? 'Members recorded' : 'No members yet'}
+                        range={
+                            session.memberCount > 0
+                                ? 'Members recorded'
+                                : 'No members yet'
+                        }
                         icon={UserRound}
                     />
                     <AdminStatsCard
                         title="Guests"
                         value={session.guestCount}
                         status={session.guestCount > 0 ? 'within' : 'observe'}
-                        range={session.guestCount > 0 ? 'Guests recorded' : 'No guests yet'}
+                        range={
+                            session.guestCount > 0
+                                ? 'Guests recorded'
+                                : 'No guests yet'
+                        }
                         icon={Users}
                     />
                     <AdminStatsCard
                         title="Total"
                         value={session.totalAttendance}
-                        status={session.totalAttendance > 0 ? 'within' : 'unknown'}
-                        range={session.totalAttendance > 0 ? 'Attendance recorded' : 'Awaiting entries'}
+                        status={
+                            session.totalAttendance > 0 ? 'within' : 'unknown'
+                        }
+                        range={
+                            session.totalAttendance > 0
+                                ? 'Attendance recorded'
+                                : 'Awaiting entries'
+                        }
                         icon={UserSquare2}
                     />
                 </AdminStatsGrid>
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Recorded members</CardTitle>
                             <CardDescription>
@@ -248,7 +262,7 @@ function SessionNotes({
     event: AttendanceShowPageProps['session']['event'];
 }) {
     return (
-        <Card className="py-0">
+        <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <CalendarDays className="size-5" />
@@ -290,7 +304,7 @@ function EntryForm({
     members: AttendanceShowPageProps['availableMembers'];
 }) {
     return (
-        <Card className="py-0">
+        <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <UserSquare2 className="size-5" />

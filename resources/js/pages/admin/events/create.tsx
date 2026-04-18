@@ -5,7 +5,11 @@ import { dashboard } from '@/routes';
 import { create as eventsCreate, index as eventsIndex } from '@/routes/events';
 import type { EventFormPageProps } from '@/types';
 
-export default function CreateEvent({ event }: EventFormPageProps) {
+export default function CreateEvent({
+    event,
+    eventTypes,
+    ministries,
+}: EventFormPageProps) {
     return (
         <>
             <Head title="Create event" />
@@ -16,17 +20,19 @@ export default function CreateEvent({ event }: EventFormPageProps) {
                         Add event
                     </h1>
                     <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground md:text-base">
-                        Create a scheduled church activity with ministry, time,
+                        Create a scheduled church activity with type, time,
                         location, and notes for staff coordination.
                     </p>
                 </section>
 
                 <EventForm
                     title="Event record"
-                    description="Name, ministry, and start time are required before the event appears on the calendar."
+                    description="Name, type, and start time are required before the event appears on the calendar."
                     submitLabel="Create event"
                     formAction={EventController.store.form()}
                     event={event}
+                    eventTypes={eventTypes}
+                    ministries={ministries}
                     cancelHref={eventsIndex().url}
                 />
             </div>

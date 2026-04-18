@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\EventType;
 use App\Models\Event;
+use App\Models\Ministry;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -25,13 +27,11 @@ class EventFactory extends Factory
                 'Leadership Training',
                 'Family Discipleship Workshop',
             ]),
-            'ministry' => fake()->randomElement([
-                'Youth',
-                'Worship',
-                'Outreach',
-                'Discipleship',
-                'Families',
-            ]),
+            'event_type' => EventType::Ministry,
+            'ministry_id' => Ministry::factory(),
+            'ministry' => fn (array $attributes): string => Ministry::query()
+                ->find($attributes['ministry_id'])
+                ?->name ?? 'General',
             'starts_at' => fake()->dateTimeBetween('-2 weeks', '+8 weeks'),
             'ends_at' => fn (array $attributes) => fake()
                 ->optional()

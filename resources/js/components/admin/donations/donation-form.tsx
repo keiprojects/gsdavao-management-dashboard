@@ -47,7 +47,7 @@ export function DonationForm({
 }: DonationFormProps) {
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <Card className="py-0">
+            <Card>
                 <CardHeader>
                     <CardTitle>{title}</CardTitle>
                     <CardDescription>{description}</CardDescription>
@@ -263,7 +263,7 @@ export function DonationForm({
                 </CardContent>
             </Card>
 
-            <Card className="py-0">
+            <Card>
                 <CardHeader>
                     <CardTitle>Finance notes</CardTitle>
                     <CardDescription>

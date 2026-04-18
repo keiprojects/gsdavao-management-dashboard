@@ -7,6 +7,8 @@ export type AdminCapabilities = {
     manageAttendance: boolean;
     events: boolean;
     manageEvents: boolean;
+    ministries: boolean;
+    manageMinistries: boolean;
     donations: boolean;
     manageDonations: boolean;
     access: boolean;

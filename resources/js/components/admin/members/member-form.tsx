@@ -1,6 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 import { ArrowLeft, Home, Save, UploadCloud, Users } from 'lucide-react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -23,7 +23,10 @@ import type {
 import type { RouteFormDefinition } from '@/wayfinder';
 
 const selectClassName =
-    'border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-[3px]';
+    'border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-[3px]';
+
+const fieldClassName = 'space-y-2 md:col-span-1 lg:col-span-2';
+const compactFieldClassName = 'space-y-2 md:col-span-1 lg:col-span-1';
 
 const maritalStatusOptions = [
     { value: 'single', label: 'Single' },
@@ -61,6 +64,79 @@ type MemberFormProps = {
     auxiliaryHref: string;
     auxiliaryLabel: string;
 };
+
+type FormSectionProps = {
+    title: string;
+    description: string;
+    children: ReactNode;
+    gridClassName?: string;
+};
+
+type InlineFormSectionProps = FormSectionProps;
+
+type FieldLabelProps = {
+    htmlFor: string;
+    children: ReactNode;
+    required?: boolean;
+};
+
+function FieldLabel({ htmlFor, children, required = false }: FieldLabelProps) {
+    return (
+        <Label htmlFor={htmlFor}>
+            {children}
+            {required ? (
+                <span className="ml-1 text-destructive" aria-hidden="true">
+                    *
+                </span>
+            ) : null}
+            {required ? <span className="sr-only"> required</span> : null}
+        </Label>
+    );
+}
+
+function FormSection({
+    title,
+    description,
+    children,
+    gridClassName,
+}: FormSectionProps) {
+    return (
+        <fieldset className="space-y-5 rounded-lg border bg-background/70 p-4 md:p-5">
+            <legend className="text-sm font-semibold">{title}</legend>
+            <p className="-mt-3 text-sm leading-6 text-muted-foreground">
+                {description}
+            </p>
+
+            <div
+                className={cn(
+                    'grid gap-4 md:grid-cols-2 lg:grid-cols-4',
+                    gridClassName,
+                )}
+            >
+                {children}
+            </div>
+        </fieldset>
+    );
+}
+
+function InlineFormSection({
+    title,
+    description,
+    children,
+}: InlineFormSectionProps) {
+    return (
+        <fieldset className="grid gap-4 rounded-lg border bg-background/70 p-4 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] md:items-start md:p-5">
+            <div className="space-y-1">
+                <legend className="text-sm font-semibold">{title}</legend>
+                <p className="text-sm leading-6 text-muted-foreground">
+                    {description}
+                </p>
+            </div>
+
+            <div className="min-w-0 md:max-w-lg">{children}</div>
+        </fieldset>
+    );
+}
 
 export function MemberForm({
     title,
@@ -126,24 +202,30 @@ export function MemberForm({
 
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <Card className="py-0">
-                <CardHeader>
+            <Card className="overflow-hidden py-0 shadow-xs">
+                <CardHeader className="border-b bg-muted/20 py-5">
                     <CardTitle>{title}</CardTitle>
                     <CardDescription>{description}</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="py-6">
                     <Form
                         {...formAction}
                         options={{ preserveScroll: true }}
-                        className="space-y-6"
+                        className="space-y-5"
                     >
                         {({ errors, processing }) => (
                             <>
-                                <div className="grid gap-4 md:grid-cols-2">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="first_name">
+                                <FormSection
+                                    title="Identity"
+                                    description="Use the legal name for records and an optional preferred name for display."
+                                >
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel
+                                            htmlFor="first_name"
+                                            required
+                                        >
                                             First name
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="first_name"
                                             name="first_name"
@@ -151,9 +233,7 @@ export function MemberForm({
                                                 member?.firstName ?? ''
                                             }
                                             onChange={(event) =>
-                                                setFirstName(
-                                                    event.target.value,
-                                                )
+                                                setFirstName(event.target.value)
                                             }
                                             aria-invalid={
                                                 errors.first_name
@@ -166,10 +246,13 @@ export function MemberForm({
                                         />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="last_name">
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel
+                                            htmlFor="last_name"
+                                            required
+                                        >
                                             Last name
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="last_name"
                                             name="last_name"
@@ -190,10 +273,10 @@ export function MemberForm({
                                         />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="middle_name">
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel htmlFor="middle_name">
                                             Middle name
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="middle_name"
                                             name="middle_name"
@@ -206,10 +289,10 @@ export function MemberForm({
                                         />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="preferred_name">
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel htmlFor="preferred_name">
                                             Preferred name
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="preferred_name"
                                             name="preferred_name"
@@ -221,11 +304,16 @@ export function MemberForm({
                                             message={errors.preferred_name}
                                         />
                                     </div>
+                                </FormSection>
 
-                                    <div className="space-y-2 md:col-span-2">
+                                <InlineFormSection
+                                    title="Profile photo"
+                                    description="A clear face photo helps staff recognize members quickly."
+                                >
+                                    <div className="space-y-2">
                                         <Label>Profile photo</Label>
-                                        <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-muted/20 p-4">
-                                            <Avatar className="size-16 rounded-md">
+                                        <div className="flex flex-col gap-4 rounded-lg border border-dashed bg-muted/20 p-4 sm:flex-row sm:items-center">
+                                            <Avatar className="size-20 rounded-lg shadow-xs">
                                                 <AvatarImage
                                                     src={avatarSrc}
                                                     alt={`${firstName} ${lastName}`.trim()}
@@ -236,7 +324,7 @@ export function MemberForm({
                                                 </AvatarFallback>
                                             </Avatar>
 
-                                            <div className="flex flex-col gap-2">
+                                            <div className="flex min-w-0 flex-1 flex-col gap-3">
                                                 <input
                                                     ref={photoInputRef}
                                                     id="profile_photo"
@@ -244,30 +332,40 @@ export function MemberForm({
                                                     type="file"
                                                     accept="image/*"
                                                     className="hidden"
-                                                    onChange={
-                                                        handlePhotoSelect
-                                                    }
+                                                    onChange={handlePhotoSelect}
                                                 />
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={openPhotoPicker}
-                                                >
-                                                    <UploadCloud />
-                                                    Upload photo
-                                                </Button>
-                                                <p className="text-xs text-muted-foreground">
-                                                    JPG, PNG, or WebP up to 2MB.
-                                                </p>
+                                                <div className="flex flex-wrap items-center gap-3">
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={
+                                                            openPhotoPicker
+                                                        }
+                                                    >
+                                                        <UploadCloud />
+                                                        Upload photo
+                                                    </Button>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        JPG, PNG, or WebP up to
+                                                        2MB.
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
                                         <InputError
                                             message={errors.profile_photo}
                                         />
                                     </div>
+                                </InlineFormSection>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="email">Email</Label>
+                                <FormSection
+                                    title="Contact"
+                                    description="Contact fields are optional, but make directory follow-up easier."
+                                >
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel htmlFor="email">
+                                            Email
+                                        </FieldLabel>
                                         <Input
                                             id="email"
                                             type="email"
@@ -280,8 +378,10 @@ export function MemberForm({
                                         <InputError message={errors.email} />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="phone">Phone</Label>
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel htmlFor="phone">
+                                            Phone
+                                        </FieldLabel>
                                         <Input
                                             id="phone"
                                             name="phone"
@@ -292,9 +392,17 @@ export function MemberForm({
                                         />
                                         <InputError message={errors.phone} />
                                     </div>
+                                </FormSection>
 
-                                    <div className="space-y-2 md:col-span-2">
-                                        <Label htmlFor="address">Address</Label>
+                                <FormSection
+                                    title="Location"
+                                    description="Keep address details consistent for household grouping and reports."
+                                    gridClassName="lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(180px,240px)]"
+                                >
+                                    <div className={fieldClassName}>
+                                        <FieldLabel htmlFor="address">
+                                            Address
+                                        </FieldLabel>
                                         <Input
                                             id="address"
                                             name="address"
@@ -310,10 +418,10 @@ export function MemberForm({
                                         <InputError message={errors.address} />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="city_municipality">
+                                    <div className={fieldClassName}>
+                                        <FieldLabel htmlFor="city_municipality">
                                             City / Municipality
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="city_municipality"
                                             name="city_municipality"
@@ -331,10 +439,10 @@ export function MemberForm({
                                         />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="province">
+                                    <div className={fieldClassName}>
+                                        <FieldLabel htmlFor="province">
                                             Province
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="province"
                                             name="province"
@@ -350,10 +458,10 @@ export function MemberForm({
                                         <InputError message={errors.province} />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="zipcode">
+                                    <div className="space-y-2 md:col-span-1 lg:col-span-1">
+                                        <FieldLabel htmlFor="zipcode">
                                             Zip code
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="zipcode"
                                             name="zipcode"
@@ -368,11 +476,16 @@ export function MemberForm({
                                         />
                                         <InputError message={errors.zipcode} />
                                     </div>
+                                </FormSection>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="birth_date">
+                                <FormSection
+                                    title="Dates and status"
+                                    description="Status controls how this person appears in the people directory."
+                                >
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel htmlFor="birth_date">
                                             Birth date
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="birth_date"
                                             type="date"
@@ -391,10 +504,10 @@ export function MemberForm({
                                         />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="marital_status">
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel htmlFor="marital_status">
                                             Marital status
-                                        </Label>
+                                        </FieldLabel>
                                         <select
                                             id="marital_status"
                                             name="marital_status"
@@ -427,10 +540,10 @@ export function MemberForm({
                                         />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="anniversary_date">
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel htmlFor="anniversary_date">
                                             Anniversary date
-                                        </Label>
+                                        </FieldLabel>
                                         <Input
                                             id="anniversary_date"
                                             type="date"
@@ -449,10 +562,13 @@ export function MemberForm({
                                         />
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="membership_status">
+                                    <div className={compactFieldClassName}>
+                                        <FieldLabel
+                                            htmlFor="membership_status"
+                                            required
+                                        >
                                             Membership status
-                                        </Label>
+                                        </FieldLabel>
                                         <select
                                             id="membership_status"
                                             name="membership_status"
@@ -482,11 +598,16 @@ export function MemberForm({
                                             message={errors.membership_status}
                                         />
                                     </div>
+                                </FormSection>
 
-                                    <div className="space-y-2 md:col-span-2">
-                                        <Label htmlFor="household_id">
+                                <InlineFormSection
+                                    title="Household"
+                                    description="Link this member to an existing household, or leave them unassigned for now."
+                                >
+                                    <div className="space-y-2">
+                                        <FieldLabel htmlFor="household_id">
                                             Household
-                                        </Label>
+                                        </FieldLabel>
                                         <select
                                             id="household_id"
                                             name="household_id"
@@ -516,18 +637,18 @@ export function MemberForm({
                                             message={errors.household_id}
                                         />
                                     </div>
-                                </div>
+                                </InlineFormSection>
 
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <Button disabled={processing}>
-                                        <Save />
-                                        {submitLabel}
-                                    </Button>
+                                <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-end">
                                     <Button asChild variant="outline">
                                         <Link href={cancelHref} prefetch>
                                             <ArrowLeft />
                                             Cancel
                                         </Link>
+                                    </Button>
+                                    <Button disabled={processing}>
+                                        <Save />
+                                        {processing ? 'Saving...' : submitLabel}
                                     </Button>
                                 </div>
                             </>
@@ -536,24 +657,27 @@ export function MemberForm({
                 </CardContent>
             </Card>
 
-            <Card className="py-0">
-                <CardHeader>
+            <Card className="h-fit py-0 shadow-xs xl:sticky xl:top-6">
+                <CardHeader className="border-b bg-muted/20 py-5">
                     <CardTitle>Directory notes</CardTitle>
                     <CardDescription>
                         Member records stay lightweight and connect to
                         households through an optional assignment.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4 text-sm text-foreground/80">
-                    <div className="rounded-lg border bg-muted/40 p-4">
-                        <div className="mb-2 flex items-center gap-2 font-medium">
+                <CardContent className="space-y-5 py-5 text-sm text-foreground/80">
+                    <div className="space-y-3">
+                        <div className="flex items-center gap-2 font-medium text-foreground">
                             <Users className="size-4" />
                             Status options
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-3">
                             {membershipStatuses.map((status) => (
-                                <p key={status.value}>
-                                    <span className="font-medium">
+                                <p
+                                    key={status.value}
+                                    className="leading-6 text-muted-foreground"
+                                >
+                                    <span className="font-medium text-foreground">
                                         {status.label}:
                                     </span>{' '}
                                     {status.description}
@@ -562,13 +686,15 @@ export function MemberForm({
                         </div>
                     </div>
 
-                    <div className="rounded-lg border bg-muted/40 p-4">
-                        <div className="mb-2 flex items-center gap-2 font-medium">
+                    <div className="space-y-2 border-t pt-5">
+                        <div className="flex items-center gap-2 font-medium text-foreground">
                             <Home className="size-4" />
                             Household assignment
                         </div>
-                        Members can stay unassigned while household records are
-                        still being created or cleaned up.
+                        <p className="leading-6 text-muted-foreground">
+                            Members can stay unassigned while household records
+                            are still being created or cleaned up.
+                        </p>
                     </div>
 
                     <Button asChild variant="outline" className="w-full">

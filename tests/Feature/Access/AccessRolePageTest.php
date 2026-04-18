@@ -1,7 +1,7 @@
 <?php
 
-use App\RoleName;
 use App\Models\User;
+use App\RoleName;
 use Database\Seeders\AccessControlSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -27,8 +27,9 @@ test('authorized staff can review the seeded role and permission blueprint', fun
             ->where('roles.0.name', 'Super Admin')
             ->where('roles.1.name', 'Church Admin')
             ->where('permissionGroups.0.module', 'Dashboard')
-            ->where('permissionGroups.6.module', 'Access')
+            ->where('permissionGroups.5.module', 'Ministries')
+            ->where('permissionGroups.7.module', 'Access')
             ->where('counts.roles', 5)
-            ->where('counts.permissions', 15)
+            ->where('counts.permissions', 17)
             ->where('seedStrategy.seeder', 'DatabaseSeeder -> AccessControlSeeder'));
 });

@@ -1,7 +1,7 @@
 # Church Admin Dashboard Architecture
 
 **Version:** 1.9  
-**Last Updated:** April 16, 2026  
+**Last Updated:** April 17, 2026  
 **Stack:** Laravel 13 + Inertia v3 + React 19 + TypeScript + Tailwind 4 + Fortify + Wayfinder + Boost
 
 ---
@@ -72,6 +72,10 @@ The repository now includes the Phase 1 church-admin shell built on top of the L
 - dashboard date range filters, attendance trend widget, upcoming event widget, and operational reminders
 - audit log domain model, migration, factory, recorder action, and access-controlled review page
 - audit records for staff role changes, member and household writes, attendance changes, event writes, and donation creation
+- ministry domain model, migrations, factory, seeder, policy, admin pages, and role-aware navigation
+- member-to-ministry roster memberships with leader/member roles
+- event `ministry_id` relationship with backfill from legacy event ministry text
+- event-level volunteer assignment model, policy, admin workflow, and member/ministry validation
 - shared admin empty-state component used across major low-data module lists
 - full feature test database refresh baseline with broad Pest regression coverage passing
 - shared sidebar and layout components
@@ -81,7 +85,7 @@ The repository now includes the Phase 1 church-admin shell built on top of the L
 ### What Does Not Exist Yet
 
 - church-specific reporting contracts outside the people domain
-- post-v1 ministry management and volunteer scheduling
+- advanced volunteer availability, rotations, confirmations, and non-member volunteer records
 
 This matters because the architecture must support an **incremental migration** from starter-kit structure rather than assuming a greenfield app.
 
@@ -103,6 +107,8 @@ V1 focuses on core church operations for staff and ministry leaders.
 8. Auditability and operational hardening
 
 ### Post-V1 Planned Modules
+
+The first post-v1 module set is now implemented:
 
 1. Ministries
 2. Volunteer scheduling
@@ -565,11 +571,11 @@ Use **role-based access control first**, with gates or explicit permissions bene
 - Navigation visibility must reflect capabilities, but cannot replace policy enforcement.
 - Shared capability props can be used to simplify conditional UI.
 - The current Phase 2 baseline uses seeded roles and permissions plus gates for route-level module protection before full policy coverage is introduced.
-- Shared `admin.can` Inertia props now expose module visibility plus people, attendance, event, donation, access-management write, and audit-log review capabilities to every admin page.
+- Shared `admin.can` Inertia props now expose module visibility plus people, attendance, event, ministry, donation, access-management write, and audit-log review capabilities to every admin page.
 - Donations are protected by finance-oriented view/manage permissions and expose list, create, and review flows to authorized staff.
 - Audit logs are protected by `audit-logs.view`, exposed through `admin.can.auditLogs`, and reachable under `/admin/access/audit-logs` for authorized church administrators.
-- Post-v1 ministry work should add `ministries.view` and `ministries.manage`, exposed through `admin.can.ministries` and `admin.can.manageMinistries`.
-- Post-v1 volunteer assignment writes should be protected by ministry or event management permissions until more granular assignment permissions are justified.
+- Ministries are protected by `ministries.view` and `ministries.manage`, exposed through `admin.can.ministries` and `admin.can.manageMinistries`.
+- Volunteer assignment writes are protected by ministry management permissions until more granular assignment permissions are justified.
 - Staff-user role assignment now runs through dedicated access pages, while role-to-permission mapping remains a documented reference until a later story introduces edit controls.
 
 ### Authorization Testing Requirement
@@ -596,9 +602,9 @@ This is a planning-level model outline, not final schema.
 - `attendance_sessions`: service or event occurrences
 - `attendance_entries`: attendance records for sessions
 - `events`: scheduled activities
-- `ministries`: post-v1 ministry teams or serving groups
-- `member_ministry`: post-v1 member-to-ministry membership records
-- `volunteer_assignments`: post-v1 event-level ministry volunteer assignments
+- `ministries`: ministry teams or serving groups
+- `member_ministry`: member-to-ministry membership records
+- `volunteer_assignments`: event-level ministry volunteer assignments
 - `funds`: donation categories or allocation buckets
 - `donations`: giving records
 - `audit_logs`: reviewable operational history
@@ -614,8 +620,8 @@ This is a planning-level model outline, not final schema.
 - an `event` may optionally relate to one or more attendance sessions
 - a `member` can belong to many ministries
 - a `ministry` can have many members
-- after Epic 9, an `event` should belong to a ministry through `ministry_id`
-- after Epic 9, a volunteer assignment should connect one event, one ministry, and one member
+- an `event` belongs to a ministry through `ministry_id` for new writes while preserving legacy `ministry` text for compatibility and backfilled records
+- a volunteer assignment connects one event, one ministry, and one member
 - a `fund` can have many donations
 - a `member` can have many donations when giving is linked to a member record
 - a `user` can record many donations through `recorded_by_user_id`

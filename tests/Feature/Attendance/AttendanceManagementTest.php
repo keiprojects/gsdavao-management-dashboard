@@ -2,14 +2,16 @@
 
 use App\AttendanceEntryType;
 use App\AttendanceSessionType;
-use App\RoleName;
 use App\Models\AttendanceEntry;
 use App\Models\AttendanceSession;
+use App\Models\Event;
 use App\Models\Household;
 use App\Models\Member;
 use App\Models\User;
+use App\RoleName;
 use Database\Seeders\AccessControlSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -29,7 +31,10 @@ test('church admins can review attendance sessions and summary totals', function
         ->for($household)
         ->create();
 
+    $event = Event::factory()->create(['name' => 'April Worship Gathering']);
+
     $worshipSession = AttendanceSession::factory()->create([
+        'event_id' => $event->id,
         'name' => 'Sunday Worship',
         'session_type' => AttendanceSessionType::WorshipService->value,
         'session_date' => '2026-04-12',
@@ -51,6 +56,7 @@ test('church admins can review attendance sessions and summary totals', function
         ->create(['attendance_session_id' => $worshipSession->id]);
 
     AttendanceSession::factory()->create([
+        'event_id' => $event->id,
         'name' => 'Midweek Bible Study',
         'session_type' => AttendanceSessionType::BibleStudy->value,
         'session_date' => '2026-04-10',
@@ -58,12 +64,33 @@ test('church admins can review attendance sessions and summary totals', function
 
     $this->actingAs($admin);
 
-    $this->get(route('attendance.index'))
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $response = $this->get(route('attendance.index'));
+
+    $overviewSessionQueries = collect(DB::getQueryLog())
+        ->pluck('query')
+        ->filter(fn (string $query): bool => str_contains($query, 'from "attendance_sessions"')
+            && str_contains($query, 'order by "session_date" desc'))
+        ->count();
+
+    $overviewEventQueries = collect(DB::getQueryLog())
+        ->pluck('query')
+        ->filter(fn (string $query): bool => str_contains($query, 'from "events"')
+            && str_contains($query, 'where "events"."id" in'))
+        ->count();
+
+    expect($overviewSessionQueries)->toBe(1)
+        ->and($overviewEventQueries)->toBe(1);
+
+    $response
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/attendance/index')
             ->has('sessions', 2)
             ->where('sessions.0.name', 'Sunday Worship')
+            ->where('sessions.0.eventName', 'April Worship Gathering')
             ->where('sessions.0.memberCount', 2)
             ->where('sessions.0.guestCount', 3)
             ->where('sessions.0.totalAttendance', 5)

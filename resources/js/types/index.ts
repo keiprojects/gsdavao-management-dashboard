@@ -7,5 +7,6 @@ export type * from './donations';
 export type * from './events';
 export type * from './households';
 export type * from './members';
+export type * from './ministries';
 export type * from './navigation';
 export type * from './ui';

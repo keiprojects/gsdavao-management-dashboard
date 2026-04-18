@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
 import {
     ArrowRight,
     CheckCircle2,
@@ -6,7 +7,10 @@ import {
     UserCog,
     UsersRound,
 } from 'lucide-react';
+import { useMemo } from 'react';
 import { AdminStatsCard, AdminStatsGrid } from '@/components/admin/stats-card';
+import { AdminRecordsDataTable } from '@/components/shadcn-studio/data-table/admin-records-data-table';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -22,7 +26,7 @@ import {
     edit as staffUsersEdit,
     index as staffUsersIndex,
 } from '@/routes/staff-users';
-import type { StaffUserManagementPageProps } from '@/types';
+import type { StaffUserManagementPageProps, StaffUserSummary } from '@/types';
 
 export default function StaffUsersIndex({
     roles,
@@ -30,6 +34,79 @@ export default function StaffUsersIndex({
     counts,
 }: StaffUserManagementPageProps) {
     const can = useAdminCapabilities();
+    const columns = useMemo<ColumnDef<StaffUserSummary>[]>(
+        () => [
+            {
+                accessorKey: 'name',
+                header: 'Staff user',
+                cell: ({ row }) => (
+                    <div className="min-w-56">
+                        <div className="font-medium">{row.original.name}</div>
+                        <div className="text-sm text-muted-foreground">
+                            {row.original.email}
+                        </div>
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'roleNames',
+                header: 'Roles',
+                cell: ({ row }) => (
+                    <div className="flex max-w-md flex-wrap gap-2">
+                        {row.original.roleNames.length > 0 ? (
+                            row.original.roleNames.map((roleName) => (
+                                <Badge key={roleName} variant="secondary">
+                                    {roleName}
+                                </Badge>
+                            ))
+                        ) : (
+                            <span className="text-muted-foreground">
+                                No roles assigned
+                            </span>
+                        )}
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'emailVerifiedAt',
+                header: 'Verification',
+                cell: ({ row }) => (
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                        <CheckCircle2 className="size-4" />
+                        {row.original.emailVerifiedAt
+                            ? 'Email verified'
+                            : 'Email unverified'}
+                    </div>
+                ),
+            },
+            {
+                id: 'actions',
+                header: () => <div className="text-right">Actions</div>,
+                cell: ({ row }) => (
+                    <div className="flex justify-end">
+                        {can.manageStaffUsers ? (
+                            <Button asChild variant="outline" size="sm">
+                                <Link
+                                    href={staffUsersEdit({
+                                        staffUser: row.original.id,
+                                    })}
+                                    prefetch
+                                >
+                                    Edit roles
+                                    <ArrowRight />
+                                </Link>
+                            </Button>
+                        ) : (
+                            <span className="text-sm text-muted-foreground">
+                                Review only
+                            </span>
+                        )}
+                    </div>
+                ),
+            },
+        ],
+        [can.manageStaffUsers],
+    );
 
     return (
         <>
@@ -74,27 +151,35 @@ export default function StaffUsersIndex({
                         title="Staff accounts"
                         value={counts.staffUsers}
                         status={counts.staffUsers > 0 ? 'within' : 'unknown'}
-                        range={counts.staffUsers > 0 ? 'Accounts active' : 'Add staff'}
+                        range={
+                            counts.staffUsers > 0
+                                ? 'Accounts active'
+                                : 'Add staff'
+                        }
                         icon={UsersRound}
                     />
                     <AdminStatsCard
                         title="Assignable roles"
                         value={counts.roles}
                         status={counts.roles > 0 ? 'within' : 'unknown'}
-                        range={counts.roles > 0 ? 'RBAC seeded' : 'Review roles'}
+                        range={
+                            counts.roles > 0 ? 'RBAC seeded' : 'Review roles'
+                        }
                         icon={UserCog}
                     />
                     <AdminStatsCard
                         title="Active role assignments"
                         value={counts.roleAssignments}
-                        status={counts.roleAssignments > 0 ? 'within' : 'observe'}
+                        status={
+                            counts.roleAssignments > 0 ? 'within' : 'observe'
+                        }
                         range={`${counts.roleAssignments} assignments`}
                         icon={ShieldCheck}
                     />
                 </AdminStatsGrid>
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Staff roster</CardTitle>
                             <CardDescription>
@@ -102,79 +187,33 @@ export default function StaffUsersIndex({
                                 workflow for each account.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="grid gap-4">
-                            {staffUsers.map((staffUser) => (
-                                <div
-                                    key={staffUser.id}
-                                    className="rounded-lg border bg-muted/25 p-4"
-                                >
-                                    <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                                        <div className="space-y-3">
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex size-10 items-center justify-center rounded-lg bg-background shadow-sm">
-                                                    <UsersRound className="size-5 text-muted-foreground" />
-                                                </div>
-                                                <div>
-                                                    <h2 className="font-semibold">
-                                                        {staffUser.name}
-                                                    </h2>
-                                                    <p className="text-sm text-muted-foreground">
-                                                        {staffUser.email}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                                {staffUser.roleNames.length >
-                                                0 ? (
-                                                    staffUser.roleNames.map(
-                                                        (roleName) => (
-                                                            <span
-                                                                key={`${staffUser.id}-${roleName}`}
-                                                            >
-                                                                {roleName}
-                                                            </span>
-                                                        ),
-                                                    )
-                                                ) : (
-                                                    <span>
-                                                        No roles assigned
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                                <CheckCircle2 className="size-4" />
-                                                {staffUser.emailVerifiedAt
-                                                    ? 'Email verified'
-                                                    : 'Email unverified'}
-                                            </div>
-                                        </div>
-
-                                        {can.manageStaffUsers ? (
-                                            <Button asChild variant="outline">
-                                                <Link
-                                                    href={staffUsersEdit({
-                                                        staffUser: staffUser.id,
-                                                    })}
-                                                    prefetch
-                                                >
-                                                    Edit roles
-                                                    <ArrowRight />
-                                                </Link>
-                                            </Button>
-                                        ) : (
-                                            <div className="rounded-lg border bg-background px-4 py-3 text-sm text-muted-foreground">
-                                                Review only
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
+                        <CardContent>
+                            <AdminRecordsDataTable
+                                data={staffUsers}
+                                columns={columns}
+                                searchPlaceholder="Search staff users..."
+                                emptyMessage="No staff users found."
+                                globalFilterFn={(row, _columnId, filterValue) =>
+                                    [
+                                        row.original.name,
+                                        row.original.email,
+                                        ...row.original.roleNames,
+                                        row.original.emailVerifiedAt
+                                            ? 'verified'
+                                            : 'unverified',
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' ')
+                                        .toLowerCase()
+                                        .includes(
+                                            String(filterValue).toLowerCase(),
+                                        )
+                                }
+                            />
                         </CardContent>
                     </Card>
 
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Available roles</CardTitle>
                             <CardDescription>

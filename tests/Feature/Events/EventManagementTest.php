@@ -2,12 +2,14 @@
 
 use App\AttendanceEntryType;
 use App\AttendanceSessionType;
-use App\RoleName;
+use App\EventType;
 use App\Models\AttendanceEntry;
 use App\Models\AttendanceSession;
 use App\Models\Event;
 use App\Models\Member;
+use App\Models\Ministry;
 use App\Models\User;
+use App\RoleName;
 use Database\Seeders\AccessControlSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -79,12 +81,14 @@ test('viewers can review events but cannot access write routes', function () {
 test('church admins can create events', function () {
     $admin = User::factory()->create();
     $admin->assignRole(RoleName::ChurchAdmin);
+    $ministry = Ministry::factory()->create(['name' => 'Discipleship']);
 
     $this->actingAs($admin);
 
     $this->post(route('events.store'), [
         'name' => 'Leadership Training',
-        'ministry' => 'Discipleship',
+        'event_type' => EventType::Ministry->value,
+        'ministry_id' => $ministry->id,
         'starts_at' => '2026-05-03T09:00',
         'ends_at' => '2026-05-03T12:00',
         'location' => 'Fellowship Hall',
@@ -96,6 +100,8 @@ test('church admins can create events', function () {
     $this->assertDatabaseHas('events', [
         'id' => $event->id,
         'name' => 'Leadership Training',
+        'event_type' => EventType::Ministry->value,
+        'ministry_id' => $ministry->id,
         'ministry' => 'Discipleship',
         'location' => 'Fellowship Hall',
     ]);
@@ -105,8 +111,33 @@ test('church admins can create events', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/events/show')
             ->where('event.name', 'Leadership Training')
+            ->where('event.eventType', EventType::Ministry->value)
             ->where('event.ministry', 'Discipleship')
             ->where('status', 'Event created.'));
+});
+
+test('church admins can create church-wide events without ministries', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole(RoleName::ChurchAdmin);
+
+    $this->actingAs($admin);
+
+    $this->post(route('events.store'), [
+        'name' => 'All Church Prayer Night',
+        'event_type' => EventType::ChurchWide->value,
+        'starts_at' => '2026-05-03T19:00',
+        'ends_at' => null,
+        'location' => 'Main Sanctuary',
+        'notes' => null,
+    ])->assertRedirect();
+
+    $this->assertDatabaseHas('events', [
+        'name' => 'All Church Prayer Night',
+        'event_type' => EventType::ChurchWide->value,
+        'ministry_id' => null,
+        'ministry' => 'Church-wide',
+        'location' => 'Main Sanctuary',
+    ]);
 });
 
 test('event validation returns to the create flow', function () {
@@ -118,16 +149,34 @@ test('event validation returns to the create flow', function () {
     $this->from(route('events.create'))
         ->post(route('events.store'), [
             'name' => '',
-            'ministry' => '',
+            'event_type' => '',
+            'ministry_id' => '',
             'starts_at' => '',
             'ends_at' => '2026-04-01T08:00',
         ])
         ->assertRedirect(route('events.create'))
         ->assertSessionHasErrors([
             'name',
-            'ministry',
+            'event_type',
             'starts_at',
         ]);
+});
+
+test('ministry events require a ministry', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole(RoleName::ChurchAdmin);
+
+    $this->actingAs($admin);
+
+    $this->from(route('events.create'))
+        ->post(route('events.store'), [
+            'name' => 'Worship Night',
+            'event_type' => EventType::Ministry->value,
+            'ministry_id' => '',
+            'starts_at' => '2026-05-03T18:00',
+        ])
+        ->assertRedirect(route('events.create'))
+        ->assertSessionHasErrors('ministry_id');
 });
 
 test('church admins can update events', function () {
@@ -138,12 +187,14 @@ test('church admins can update events', function () {
         'name' => 'Family Workshop',
         'ministry' => 'Families',
     ]);
+    $ministry = Ministry::factory()->create(['name' => 'Families']);
 
     $this->actingAs($admin);
 
     $this->patch(route('events.update', $event), [
         'name' => 'Family Discipleship Workshop',
-        'ministry' => 'Families',
+        'event_type' => EventType::Ministry->value,
+        'ministry_id' => $ministry->id,
         'starts_at' => '2026-05-10T14:00',
         'ends_at' => '2026-05-10T16:00',
         'location' => 'Main Sanctuary',
@@ -153,6 +204,8 @@ test('church admins can update events', function () {
     $this->assertDatabaseHas('events', [
         'id' => $event->id,
         'name' => 'Family Discipleship Workshop',
+        'event_type' => EventType::Ministry->value,
+        'ministry_id' => $ministry->id,
         'location' => 'Main Sanctuary',
     ]);
 });

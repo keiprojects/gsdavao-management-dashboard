@@ -19,15 +19,22 @@ export default function EditMember({
         <>
             <Head title={`Edit ${member.firstName} ${member.lastName}`} />
 
-            <div className="flex flex-1 flex-col gap-6 overflow-x-auto p-4 md:p-6">
-                <section className="overflow-hidden rounded-lg border bg-gradient-to-br from-sky-50 via-background to-emerald-50 px-6 py-8 shadow-sm dark:from-sky-950/20 dark:via-background dark:to-emerald-950/20">
-                    <h1 className="text-3xl font-semibold tracking-tight">
-                        Edit {member.firstName} {member.lastName}
-                    </h1>
-                    <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground md:text-base">
-                        Update the profile, status, and household assignment for
-                        this directory record.
-                    </p>
+            <div className="flex flex-1 flex-col gap-6 overflow-x-auto px-4 py-5 md:px-6 lg:py-6">
+                <section className="rounded-lg border bg-gradient-to-br from-sky-50 via-background to-emerald-50 px-5 py-5 shadow-xs md:px-6 dark:from-sky-950/20 dark:via-background dark:to-emerald-950/20">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                        <div className="max-w-3xl">
+                            <p className="text-sm font-medium text-muted-foreground">
+                                People directory
+                            </p>
+                            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+                                Edit {member.firstName} {member.lastName}
+                            </h1>
+                            <p className="mt-3 text-sm leading-6 text-muted-foreground md:text-base">
+                                Update the profile, status, and household
+                                assignment for this directory record.
+                            </p>
+                        </div>
+                    </div>
                 </section>
 
                 <MemberForm

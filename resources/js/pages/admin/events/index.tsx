@@ -1,7 +1,16 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, CalendarCheck, CalendarClock, Link2, MapPin, Plus } from 'lucide-react';
-import { AdminEmptyState } from '@/components/admin/empty-state';
+import type { ColumnDef } from '@tanstack/react-table';
+import {
+    ArrowRight,
+    CalendarCheck,
+    CalendarClock,
+    Link2,
+    MapPin,
+    Plus,
+} from 'lucide-react';
+import { useMemo } from 'react';
 import { AdminStatsCard, AdminStatsGrid } from '@/components/admin/stats-card';
+import { AdminRecordsDataTable } from '@/components/shadcn-studio/data-table/admin-records-data-table';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -17,10 +26,92 @@ import {
     index as eventsIndex,
     show as eventsShow,
 } from '@/routes/events';
-import type { EventsIndexPageProps } from '@/types';
+import type { EventListItem, EventsIndexPageProps } from '@/types';
 
 export default function EventsIndex({ events, counts }: EventsIndexPageProps) {
     const can = useAdminCapabilities();
+    const columns = useMemo<ColumnDef<EventListItem>[]>(
+        () => [
+            {
+                accessorKey: 'name',
+                header: 'Event',
+                cell: ({ row }) => (
+                    <div className="min-w-56">
+                        <Link
+                            href={eventsShow({ event: row.original.id })}
+                            prefetch
+                            className="font-medium text-foreground underline-offset-4 hover:underline"
+                        >
+                            {row.original.name}
+                        </Link>
+                        <div className="text-sm text-muted-foreground">
+                            {row.original.eventTypeLabel}
+                            {row.original.ministryId ? (
+                                <> - {row.original.ministry}</>
+                            ) : null}
+                        </div>
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'startsAtDisplay',
+                header: 'Starts',
+                cell: ({ row }) => (
+                    <div className="text-muted-foreground">
+                        {row.original.startsAtDisplay ?? 'Unscheduled'}
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'endsAtDisplay',
+                header: 'Ends',
+                cell: ({ row }) => (
+                    <div className="text-muted-foreground">
+                        {row.original.endsAtDisplay ?? 'No end time'}
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'location',
+                header: 'Location',
+                cell: ({ row }) => (
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                        {row.original.location ? (
+                            <MapPin className="size-4" />
+                        ) : null}
+                        {row.original.location ?? 'No location'}
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'attendanceSessionCount',
+                header: 'Attendance',
+                cell: ({ row }) => (
+                    <div className="font-medium">
+                        {row.original.attendanceSessionCount} sessions
+                    </div>
+                ),
+            },
+            {
+                id: 'actions',
+                header: () => <div className="text-right">Actions</div>,
+                cell: ({ row }) => (
+                    <div className="flex justify-end">
+                        <Button asChild variant="outline" size="sm">
+                            <Link
+                                href={eventsShow({ event: row.original.id })}
+                                prefetch
+                            >
+                                View
+                                <ArrowRight />
+                            </Link>
+                        </Button>
+                    </div>
+                ),
+            },
+        ],
+        [],
+    );
 
     return (
         <>
@@ -35,8 +126,8 @@ export default function EventsIndex({ events, counts }: EventsIndexPageProps) {
                                     Events
                                 </h1>
                                 <p className="max-w-3xl text-sm leading-6 text-muted-foreground md:text-base">
-                                    Manage scheduled church activities by
-                                    ministry, time, and location, then connect
+                                    Manage scheduled church activities by type,
+                                    time, and location, then connect
                                     attendance sessions when an event needs
                                     attendance context.
                                 </p>
@@ -66,14 +157,22 @@ export default function EventsIndex({ events, counts }: EventsIndexPageProps) {
                         title="Events"
                         value={counts.events}
                         status={counts.events > 0 ? 'within' : 'unknown'}
-                        range={counts.events > 0 ? 'Calendar active' : 'Add events'}
+                        range={
+                            counts.events > 0 ? 'Calendar active' : 'Add events'
+                        }
                         icon={CalendarClock}
                     />
                     <AdminStatsCard
                         title="Upcoming"
                         value={counts.upcomingEvents}
-                        status={counts.upcomingEvents > 0 ? 'within' : 'observe'}
-                        range={counts.upcomingEvents > 0 ? 'On calendar' : 'No upcoming'}
+                        status={
+                            counts.upcomingEvents > 0 ? 'within' : 'observe'
+                        }
+                        range={
+                            counts.upcomingEvents > 0
+                                ? 'On calendar'
+                                : 'No upcoming'
+                        }
                         icon={CalendarCheck}
                     />
                     <AdminStatsCard
@@ -89,98 +188,39 @@ export default function EventsIndex({ events, counts }: EventsIndexPageProps) {
                     />
                 </AdminStatsGrid>
 
-                <Card className="py-0">
+                <Card>
                     <CardHeader>
                         <CardTitle>Scheduled events</CardTitle>
                         <CardDescription>
                             Upcoming and past events sorted by their start time.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-4">
-                        {events.length > 0 ? (
-                            events.map((event) => (
-                                <div
-                                    key={event.id}
-                                    className="rounded-lg border bg-muted/25 p-4"
-                                >
-                                    <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                                        <div className="space-y-3">
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex size-10 items-center justify-center rounded-lg bg-background shadow-sm">
-                                                    <CalendarClock className="size-5 text-muted-foreground" />
-                                                </div>
-                                                <div>
-                                                    <h2 className="font-semibold">
-                                                        {event.name}
-                                                    </h2>
-                                                    {event.startsAtDisplay ? (
-                                                        <p className="text-sm text-muted-foreground">
-                                                            {
-                                                                event.startsAtDisplay
-                                                            }
-                                                        </p>
-                                                    ) : null}
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                                <span>{event.ministry}</span>
-                                                {event.location ? (
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <MapPin className="size-3" />
-                                                        {event.location}
-                                                    </span>
-                                                ) : null}
-                                                {event.attendanceSessionCount >
-                                                0 ? (
-                                                    <span>
-                                                        {
-                                                            event.attendanceSessionCount
-                                                        }{' '}
-                                                        sessions
-                                                    </span>
-                                                ) : null}
-                                            </div>
-                                        </div>
-
-                                        <Button asChild variant="outline">
-                                            <Link
-                                                href={eventsShow({
-                                                    event: event.id,
-                                                })}
-                                                prefetch
-                                            >
-                                                View event
-                                                <ArrowRight />
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                </div>
-                            ))
-                        ) : (
-                            <AdminEmptyState
-                                icon={CalendarClock}
-                                title="No event records yet"
-                                description={
-                                    can.manageEvents
-                                        ? 'Add the first event to start building the church calendar and link attendance context later.'
-                                        : 'Event records will appear here once an authorized staff user adds them to the calendar.'
-                                }
-                                action={
-                                    can.manageEvents ? (
-                                        <Button asChild>
-                                            <Link
-                                                href={eventsCreate()}
-                                                prefetch
-                                            >
-                                                <Plus />
-                                                Add event
-                                            </Link>
-                                        </Button>
-                                    ) : null
-                                }
-                            />
-                        )}
+                    <CardContent>
+                        <AdminRecordsDataTable
+                            data={events}
+                            columns={columns}
+                            searchPlaceholder="Search events..."
+                            emptyMessage={
+                                can.manageEvents
+                                    ? 'No events found. Add an event to start the calendar.'
+                                    : 'No event records are available yet.'
+                            }
+                            globalFilterFn={(row, _columnId, filterValue) =>
+                                [
+                                    row.original.name,
+                                    row.original.eventTypeLabel,
+                                    row.original.ministry,
+                                    row.original.location,
+                                    row.original.startsAtDisplay,
+                                    row.original.endsAtDisplay,
+                                    String(row.original.attendanceSessionCount),
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ')
+                                    .toLowerCase()
+                                    .includes(String(filterValue).toLowerCase())
+                            }
+                        />
                     </CardContent>
                 </Card>
             </div>

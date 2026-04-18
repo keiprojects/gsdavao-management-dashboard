@@ -38,6 +38,8 @@ enum RoleName: string
                 PermissionName::ManageAttendance,
                 PermissionName::ViewEvents,
                 PermissionName::ManageEvents,
+                PermissionName::ViewMinistries,
+                PermissionName::ManageMinistries,
                 PermissionName::ViewDonations,
                 PermissionName::ManageDonations,
                 PermissionName::ViewAccess,
@@ -58,6 +60,8 @@ enum RoleName: string
                 PermissionName::ManageAttendance,
                 PermissionName::ViewEvents,
                 PermissionName::ManageEvents,
+                PermissionName::ViewMinistries,
+                PermissionName::ManageMinistries,
             ],
             self::Viewer => [
                 PermissionName::ViewDashboard,
@@ -65,6 +69,7 @@ enum RoleName: string
                 PermissionName::ViewHouseholds,
                 PermissionName::ViewAttendance,
                 PermissionName::ViewEvents,
+                PermissionName::ViewMinistries,
             ],
         };
     }

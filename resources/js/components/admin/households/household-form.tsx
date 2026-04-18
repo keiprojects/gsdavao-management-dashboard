@@ -37,7 +37,7 @@ export function HouseholdForm({
 }: HouseholdFormProps) {
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <Card className="py-0">
+            <Card>
                 <CardHeader>
                     <CardTitle>{title}</CardTitle>
                     <CardDescription>{description}</CardDescription>
@@ -200,7 +200,7 @@ export function HouseholdForm({
                 </CardContent>
             </Card>
 
-            <Card className="py-0">
+            <Card>
                 <CardHeader>
                     <CardTitle>Household notes</CardTitle>
                     <CardDescription>

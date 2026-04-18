@@ -18,8 +18,8 @@ class BuildAttendanceOverview
      */
     public function handle(int $sessionLimit = 8): array
     {
-        $sessions = $this->sessionSummaries($sessionLimit);
         $allSessions = $this->sessionSummaries();
+        $sessions = $allSessions->take($sessionLimit);
         $totalAttendance = (int) $allSessions->sum('totalAttendance');
         $largestSession = (int) ($allSessions->max('totalAttendance') ?? 0);
 

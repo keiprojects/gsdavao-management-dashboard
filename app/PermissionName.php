@@ -13,6 +13,8 @@ enum PermissionName: string
     case ManageAttendance = 'attendance.manage';
     case ViewEvents = 'events.view';
     case ManageEvents = 'events.manage';
+    case ViewMinistries = 'ministries.view';
+    case ManageMinistries = 'ministries.manage';
     case ViewDonations = 'donations.view';
     case ManageDonations = 'donations.manage';
     case ViewAccess = 'access.view';
@@ -32,6 +34,8 @@ enum PermissionName: string
             self::ManageAttendance => 'Manage attendance',
             self::ViewEvents => 'View events',
             self::ManageEvents => 'Manage events',
+            self::ViewMinistries => 'View ministries',
+            self::ManageMinistries => 'Manage ministries',
             self::ViewDonations => 'View donations',
             self::ManageDonations => 'Manage donations',
             self::ViewAccess => 'View access administration',
@@ -53,6 +57,8 @@ enum PermissionName: string
             self::ManageAttendance => 'Create attendance sessions and record member or guest attendance entries.',
             self::ViewEvents => 'Open event records and review upcoming activities.',
             self::ManageEvents => 'Create or update event records in Epic 5.',
+            self::ViewMinistries => 'Open ministry records and review rosters, events, and volunteer assignments.',
+            self::ManageMinistries => 'Create or update ministries, ministry rosters, and event volunteer assignments.',
             self::ViewDonations => 'Open finance screens and review giving records.',
             self::ManageDonations => 'Create or update donation records in Epic 6.',
             self::ViewAccess => 'Review staff access roles, permissions, and authorization boundaries.',
@@ -70,6 +76,7 @@ enum PermissionName: string
             self::ViewHouseholds, self::ManageHouseholds => 'Households',
             self::ViewAttendance, self::ManageAttendance => 'Attendance',
             self::ViewEvents, self::ManageEvents => 'Events',
+            self::ViewMinistries, self::ManageMinistries => 'Ministries',
             self::ViewDonations, self::ManageDonations => 'Donations',
             self::ViewAccess, self::ManageStaffUsers, self::ManageRoles, self::ViewAuditLogs => 'Access',
         };
@@ -87,12 +94,14 @@ enum PermissionName: string
             self::ManageAttendance => 41,
             self::ViewEvents => 50,
             self::ManageEvents => 51,
-            self::ViewDonations => 60,
-            self::ManageDonations => 61,
-            self::ViewAccess => 70,
-            self::ManageStaffUsers => 71,
-            self::ManageRoles => 72,
-            self::ViewAuditLogs => 73,
+            self::ViewMinistries => 60,
+            self::ManageMinistries => 61,
+            self::ViewDonations => 70,
+            self::ManageDonations => 71,
+            self::ViewAccess => 80,
+            self::ManageStaffUsers => 81,
+            self::ManageRoles => 82,
+            self::ViewAuditLogs => 83,
         };
     }
 }

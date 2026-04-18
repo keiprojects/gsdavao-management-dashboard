@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
@@ -47,6 +48,24 @@ class Member extends Model
     public function donations(): HasMany
     {
         return $this->hasMany(Donation::class);
+    }
+
+    /**
+     * @return BelongsToMany<Ministry, $this>
+     */
+    public function ministries(): BelongsToMany
+    {
+        return $this->belongsToMany(Ministry::class)
+            ->withPivot(['role', 'joined_at'])
+            ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<VolunteerAssignment, $this>
+     */
+    public function volunteerAssignments(): HasMany
+    {
+        return $this->hasMany(VolunteerAssignment::class);
     }
 
     public function fullName(): string

@@ -15,10 +15,7 @@ import {
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
-import {
-    AdminStatsCard,
-    AdminStatsGrid,
-} from '@/components/admin/stats-card';
+import { AdminStatsCard, AdminStatsGrid } from '@/components/admin/stats-card';
 import type { AdminStatsStatus } from '@/components/admin/stats-card';
 import { Button } from '@/components/ui/button';
 import {
@@ -258,7 +255,7 @@ export default function Dashboard({
                     />
 
                     <div className="grid gap-5 lg:grid-cols-2">
-                        <Card className="py-0">
+                        <Card>
                             <CardHeader>
                                 <CardTitle>Upcoming events</CardTitle>
                                 <CardDescription>
@@ -307,7 +304,7 @@ export default function Dashboard({
                             </CardContent>
                         </Card>
 
-                        <Card className="py-0">
+                        <Card>
                             <CardHeader>
                                 <CardTitle>Operational reminders</CardTitle>
                                 <CardDescription>
@@ -339,7 +336,7 @@ export default function Dashboard({
                     </div>
                 </section>
 
-                <Card className="py-0">
+                <Card>
                     <CardHeader>
                         <CardTitle>Module lanes</CardTitle>
                         <CardDescription>

@@ -7,8 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Members\StoreMemberRequest;
 use App\Http\Requests\Members\UpdateMemberRequest;
 use App\MemberStatus;
+use App\MinistryMembershipRole;
 use App\Models\Household;
 use App\Models\Member;
+use App\Models\Ministry;
+use App\Models\VolunteerAssignment;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
@@ -99,7 +102,13 @@ class MemberController extends Controller
     {
         $this->authorize('view', $member);
 
-        $member->load('household:id,name,city,province');
+        $member->load([
+            'household:id,name,city,province',
+            'ministries' => fn ($query) => $query->orderBy('name'),
+            'volunteerAssignments' => fn ($query) => $query
+                ->with(['event:id,name,starts_at', 'ministry:id,name'])
+                ->latest(),
+        ]);
 
         return Inertia::render('admin/members/show', [
             'member' => [
@@ -135,6 +144,14 @@ class MemberController extends Controller
                 'createdAt' => $member->created_at?->toDateString(),
                 'updatedAt' => $member->updated_at?->toDateString(),
             ],
+            'ministries' => $member->ministries
+                ->map(fn (Ministry $ministry): array => $this->memberMinistry($ministry))
+                ->values()
+                ->all(),
+            'assignments' => $member->volunteerAssignments
+                ->map(fn (VolunteerAssignment $assignment): array => $this->memberAssignment($assignment))
+                ->values()
+                ->all(),
             'status' => session('status'),
         ]);
     }
@@ -172,8 +189,7 @@ class MemberController extends Controller
         UpdateMemberRequest $request,
         Member $member,
         RecordAuditLog $recordAuditLog,
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $previousValues = $this->memberAuditValues($member);
 
         $payload = $this->memberPayload($request, $request->validated(), $member);
@@ -227,6 +243,39 @@ class MemberController extends Controller
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * @return array{id: int, name: string, role: string, roleLabel: string}
+     */
+    private function memberMinistry(Ministry $ministry): array
+    {
+        $role = MinistryMembershipRole::tryFrom((string) $ministry->pivot->role)
+            ?? MinistryMembershipRole::Member;
+
+        return [
+            'id' => $ministry->id,
+            'name' => $ministry->name,
+            'role' => $role->value,
+            'roleLabel' => $role->label(),
+        ];
+    }
+
+    /**
+     * @return array{id: int, eventId: int, eventName: string, ministryId: int, ministryName: string, servingRole: string, status: string, statusLabel: string}
+     */
+    private function memberAssignment(VolunteerAssignment $assignment): array
+    {
+        return [
+            'id' => $assignment->id,
+            'eventId' => $assignment->event_id,
+            'eventName' => $assignment->event->name,
+            'ministryId' => $assignment->ministry_id,
+            'ministryName' => $assignment->ministry->name,
+            'servingRole' => $assignment->serving_role,
+            'status' => $assignment->status->value,
+            'statusLabel' => $assignment->status->label(),
+        ];
     }
 
     /**

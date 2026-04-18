@@ -4,6 +4,7 @@ import {
     HeartHandshake,
     Home,
     LayoutGrid,
+    Network,
     ScrollText,
     ShieldCheck,
     Users,
@@ -29,6 +30,7 @@ import { index as donationsIndex } from '@/routes/donations';
 import { index as eventsIndex } from '@/routes/events';
 import { index as householdsIndex } from '@/routes/households';
 import { index as membersIndex } from '@/routes/members';
+import { index as ministriesIndex } from '@/routes/ministries';
 import { index as staffUsersIndex } from '@/routes/staff-users';
 import type { AdminCapabilities, NavGroup, NavItem } from '@/types';
 
@@ -78,6 +80,12 @@ const navigationGroups: Array<NavGroup & { items: AdminNavItem[] }> = [
                 href: eventsIndex(),
                 icon: CalendarClock,
                 capability: 'events',
+            },
+            {
+                title: 'Ministries',
+                href: ministriesIndex(),
+                icon: Network,
+                capability: 'ministries',
             },
             {
                 title: 'Donations',

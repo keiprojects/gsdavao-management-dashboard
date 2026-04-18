@@ -1,8 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, Home, Plus, UserCheck, UserRound, Users } from 'lucide-react';
+import { Home, Plus, UserCheck, UserRound, Users } from 'lucide-react';
 import { AdminEmptyState } from '@/components/admin/empty-state';
 import { AdminStatsCard, AdminStatsGrid } from '@/components/admin/stats-card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import DataTableDemo from '@/components/shadcn-studio/data-table/data-table-01';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -13,39 +13,12 @@ import {
 } from '@/components/ui/card';
 import { useAdminCapabilities } from '@/hooks/use-admin-capabilities';
 import { dashboard } from '@/routes';
-import {
-    index as householdsIndex,
-    show as householdsShow,
-} from '@/routes/households';
+import { index as householdsIndex } from '@/routes/households';
 import {
     create as membersCreate,
-    edit as membersEdit,
     index as membersIndex,
-    show as membersShow,
 } from '@/routes/members';
 import type { MembersIndexPageProps } from '@/types';
-
-const memberPhotoUrl = (path: string | null) => {
-    if (!path) {
-        return undefined;
-    }
-
-    if (path.startsWith('http') || path.startsWith('/')) {
-        return path;
-    }
-
-    return `/storage/${path}`;
-};
-
-const memberInitials = (fullName: string) => {
-    const [firstName, ...nameParts] = fullName.trim().split(/\s+/);
-    const lastName = nameParts.at(-1);
-
-    return (
-        `${firstName?.charAt(0) ?? ''}${lastName?.charAt(0) ?? ''}`.toUpperCase() ||
-        'M'
-    );
-};
 
 export default function MembersIndex({
     members,
@@ -101,28 +74,38 @@ export default function MembersIndex({
                         title="Member records"
                         value={counts.members}
                         status={counts.members > 0 ? 'within' : 'unknown'}
-                        range={counts.members > 0 ? 'Directory active' : 'Add records'}
+                        range={
+                            counts.members > 0
+                                ? 'Directory active'
+                                : 'Add records'
+                        }
                         icon={Users}
                     />
                     <AdminStatsCard
                         title="Households"
                         value={counts.households}
                         status={counts.households > 0 ? 'within' : 'unknown'}
-                        range={counts.households > 0 ? 'Grouping active' : 'Add households'}
+                        range={
+                            counts.households > 0
+                                ? 'Grouping active'
+                                : 'Add households'
+                        }
                         icon={Home}
                     />
                     <AdminStatsCard
                         title="Assigned to households"
                         value={counts.assignedToHouseholds}
                         status={
-                            counts.assignedToHouseholds > 0 ? 'within' : 'observe'
+                            counts.assignedToHouseholds > 0
+                                ? 'within'
+                                : 'observe'
                         }
                         range={`${counts.assignedToHouseholds}/${counts.members} assigned`}
                         icon={UserCheck}
                     />
                 </AdminStatsGrid>
 
-                <Card className="py-0">
+                <Card>
                     <CardHeader>
                         <CardTitle>Directory roster</CardTitle>
                         <CardDescription>
@@ -130,115 +113,12 @@ export default function MembersIndex({
                             linked households.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-4">
+                    <CardContent>
                         {members.length > 0 ? (
-                            members.map((member) => (
-                                <div
-                                    key={member.id}
-                                    className="rounded-lg border bg-muted/25 p-4"
-                                >
-                                    <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                                        <div className="space-y-3">
-                                            <div className="flex items-center gap-3">
-                                                <Avatar className="size-10 rounded-lg shadow-sm">
-                                                    <AvatarImage
-                                                        src={memberPhotoUrl(
-                                                            member.profilePhoto,
-                                                        )}
-                                                        alt={member.fullName}
-                                                        className="object-cover"
-                                                    />
-                                                    <AvatarFallback className="rounded-lg text-sm font-semibold">
-                                                        {memberInitials(
-                                                            member.fullName,
-                                                        )}
-                                                    </AvatarFallback>
-                                                </Avatar>
-                                                <div>
-                                                    <h2 className="font-semibold">
-                                                        {member.fullName}
-                                                    </h2>
-                                                    {member.preferredName ? (
-                                                        <p className="text-sm text-muted-foreground">
-                                                            Preferred:{' '}
-                                                            {
-                                                                member.preferredName
-                                                            }
-                                                        </p>
-                                                    ) : null}
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                                <span>
-                                                    {
-                                                        member.membershipStatusLabel
-                                                    }
-                                                </span>
-                                                {member.household ? (
-                                                    <span>
-                                                        Household:{' '}
-                                                        {member.household.name}
-                                                    </span>
-                                                ) : null}
-                                            </div>
-
-                                            <div className="grid gap-2 text-sm text-muted-foreground md:grid-cols-2">
-                                                {member.email ? (
-                                                    <p>{member.email}</p>
-                                                ) : null}
-                                                {member.phone ? (
-                                                    <p>{member.phone}</p>
-                                                ) : null}
-                                            </div>
-                                        </div>
-
-                                        <div className="flex flex-wrap gap-3">
-                                            <Button asChild variant="outline">
-                                                <Link
-                                                    href={membersShow({
-                                                        member: member.id,
-                                                    })}
-                                                    prefetch
-                                                >
-                                                    View profile
-                                                    <ArrowRight />
-                                                </Link>
-                                            </Button>
-                                            {can.manageMembers ? (
-                                                <Button
-                                                    asChild
-                                                    variant="outline"
-                                                >
-                                                    <Link
-                                                        href={membersEdit({
-                                                            member: member.id,
-                                                        })}
-                                                        prefetch
-                                                    >
-                                                        Edit
-                                                    </Link>
-                                                </Button>
-                                            ) : null}
-                                            {member.household ? (
-                                                <Button asChild variant="ghost">
-                                                    <Link
-                                                        href={householdsShow({
-                                                            household:
-                                                                member.household
-                                                                    .id,
-                                                        })}
-                                                        prefetch
-                                                    >
-                                                        <Home />
-                                                        Household
-                                                    </Link>
-                                                </Button>
-                                            ) : null}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))
+                            <DataTableDemo
+                                members={members}
+                                canManageMembers={can.manageMembers}
+                            />
                         ) : (
                             <AdminEmptyState
                                 icon={UserRound}

@@ -2,16 +2,23 @@
 
 namespace App\Providers;
 
-use App\PermissionName;
-use App\RoleName;
 use App\Models\AttendanceSession;
+use App\Models\Event;
 use App\Models\Household;
 use App\Models\Member;
+use App\Models\Ministry;
 use App\Models\User;
+use App\Models\VolunteerAssignment;
+use App\PermissionName;
 use App\Policies\AttendanceSessionPolicy;
+use App\Policies\EventPolicy;
 use App\Policies\HouseholdPolicy;
 use App\Policies\MemberPolicy;
+use App\Policies\MinistryPolicy;
+use App\Policies\VolunteerAssignmentPolicy;
+use App\RoleName;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -43,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
 
+        Model::preventLazyLoading(! app()->isProduction());
+
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
@@ -66,8 +75,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::policy(AttendanceSession::class, AttendanceSessionPolicy::class);
+        Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(Member::class, MemberPolicy::class);
         Gate::policy(Household::class, HouseholdPolicy::class);
+        Gate::policy(Ministry::class, MinistryPolicy::class);
+        Gate::policy(VolunteerAssignment::class, VolunteerAssignmentPolicy::class);
 
         foreach (PermissionName::cases() as $permission) {
             Gate::define($permission->value, fn (User $user): bool => $user->hasPermission($permission));

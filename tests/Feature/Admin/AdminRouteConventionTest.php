@@ -1,12 +1,13 @@
 <?php
 
-use App\RoleName;
 use App\Models\AttendanceSession;
 use App\Models\Donation;
 use App\Models\Event;
 use App\Models\Household;
 use App\Models\Member;
+use App\Models\Ministry;
 use App\Models\User;
+use App\RoleName;
 use Database\Seeders\AccessControlSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -23,6 +24,7 @@ dataset('admin module pages', [
     ['households.index', '/admin/households', 'admin/households/index'],
     ['attendance.index', '/admin/attendance', 'admin/attendance/index'],
     ['events.index', '/admin/events', 'admin/events/index'],
+    ['ministries.index', '/admin/ministries', 'admin/ministries/index'],
     ['donations.index', '/admin/donations', 'admin/donations/index'],
     ['staff-users.index', '/admin/access/users', 'admin/access/users/index'],
     ['roles.index', '/admin/access/roles', 'admin/access/roles/index'],
@@ -154,6 +156,29 @@ test('super admins can visit the event route set', function () {
     $this->get(route('events.edit', $event))
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page->component('admin/events/edit'));
+});
+
+test('super admins can visit the ministry route set', function () {
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::SuperAdmin);
+
+    $ministry = Ministry::factory()->create();
+
+    $this->actingAs($user);
+
+    expect(route('ministries.create', absolute: false))->toBe('/admin/ministries/create');
+    expect(route('ministries.show', $ministry, absolute: false))->toBe("/admin/ministries/{$ministry->id}");
+    expect(route('ministries.edit', $ministry, absolute: false))->toBe("/admin/ministries/{$ministry->id}/edit");
+
+    $this->get(route('ministries.create'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/ministries/create'));
+    $this->get(route('ministries.show', $ministry))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/ministries/show'));
+    $this->get(route('ministries.edit', $ministry))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/ministries/edit'));
 });
 
 test('super admins can visit the donation route set', function () {

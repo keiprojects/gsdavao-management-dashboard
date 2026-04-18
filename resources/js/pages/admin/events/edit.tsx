@@ -5,7 +5,11 @@ import { dashboard } from '@/routes';
 import { index as eventsIndex, show as eventsShow } from '@/routes/events';
 import type { EventFormPageProps } from '@/types';
 
-export default function EditEvent({ event }: EventFormPageProps) {
+export default function EditEvent({
+    event,
+    eventTypes,
+    ministries,
+}: EventFormPageProps) {
     if (!event) {
         return null;
     }
@@ -33,6 +37,8 @@ export default function EditEvent({ event }: EventFormPageProps) {
                         event: event.id,
                     })}
                     event={event}
+                    eventTypes={eventTypes}
+                    ministries={ministries}
                     cancelHref={eventsShow({ event: event.id }).url}
                 />
             </div>

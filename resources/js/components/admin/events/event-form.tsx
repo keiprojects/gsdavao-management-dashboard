@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 import { ArrowLeft, CalendarClock, MapPin, Save } from 'lucide-react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,8 +12,12 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { EventFormData } from '@/types';
+import type { EventFormData, EventTypeOption } from '@/types';
+import type { MinistryOption } from '@/types/ministries';
 import type { RouteFormDefinition } from '@/wayfinder';
+
+const selectClassName =
+    'border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-[3px]';
 
 const textareaClassName =
     'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 flex min-h-24 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-[3px]';
@@ -23,6 +28,8 @@ type EventFormProps = {
     submitLabel: string;
     formAction: RouteFormDefinition<'post'>;
     event: EventFormData | null;
+    eventTypes: EventTypeOption[];
+    ministries: MinistryOption[];
     cancelHref: string;
 };
 
@@ -32,11 +39,21 @@ export function EventForm({
     submitLabel,
     formAction,
     event,
+    eventTypes,
+    ministries,
     cancelHref,
 }: EventFormProps) {
+    const [selectedEventType, setSelectedEventType] = useState(
+        event?.eventType ?? (ministries.length > 0 ? 'ministry' : 'church_wide'),
+    );
+    const [selectedMinistryId, setSelectedMinistryId] = useState(
+        event?.ministryId ? String(event.ministryId) : '',
+    );
+    const isMinistryEvent = selectedEventType === 'ministry';
+
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <Card className="py-0">
+            <Card>
                 <CardHeader>
                     <CardTitle>{title}</CardTitle>
                     <CardDescription>{description}</CardDescription>
@@ -64,20 +81,88 @@ export function EventForm({
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="ministry">
-                                            Ministry
+                                        <Label htmlFor="event_type">
+                                            Event type
                                         </Label>
-                                        <Input
-                                            id="ministry"
-                                            name="ministry"
-                                            defaultValue={event?.ministry ?? ''}
+                                        <select
+                                            id="event_type"
+                                            name="event_type"
+                                            value={selectedEventType}
+                                            onChange={(event) => {
+                                                setSelectedEventType(
+                                                    event.target.value,
+                                                );
+
+                                                if (
+                                                    event.target.value !==
+                                                    'ministry'
+                                                ) {
+                                                    setSelectedMinistryId('');
+                                                }
+                                            }}
+                                            className={selectClassName}
                                             aria-invalid={
-                                                errors.ministry
+                                                errors.event_type
                                                     ? true
                                                     : undefined
                                             }
+                                        >
+                                            {eventTypes.map((eventType) => (
+                                                <option
+                                                    key={eventType.value}
+                                                    value={eventType.value}
+                                                >
+                                                    {eventType.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <InputError
+                                            message={errors.event_type}
                                         />
-                                        <InputError message={errors.ministry} />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="ministry_id">
+                                            Ministry
+                                        </Label>
+                                        <select
+                                            id="ministry_id"
+                                            name="ministry_id"
+                                            value={selectedMinistryId}
+                                            onChange={(event) => {
+                                                setSelectedMinistryId(
+                                                    event.target.value,
+                                                );
+
+                                                if (event.target.value !== '') {
+                                                    setSelectedEventType(
+                                                        'ministry',
+                                                    );
+                                                }
+                                            }}
+                                            required={isMinistryEvent}
+                                            className={selectClassName}
+                                            aria-invalid={
+                                                errors.ministry_id
+                                                    ? true
+                                                    : undefined
+                                            }
+                                        >
+                                            <option value="">
+                                                Select ministry
+                                            </option>
+                                            {ministries.map((ministry) => (
+                                                <option
+                                                    key={ministry.id}
+                                                    value={ministry.id}
+                                                >
+                                                    {ministry.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        <InputError
+                                            message={errors.ministry_id}
+                                        />
                                     </div>
 
                                     <div className="space-y-2">
@@ -171,7 +256,7 @@ export function EventForm({
                 </CardContent>
             </Card>
 
-            <Card className="py-0">
+            <Card>
                 <CardHeader>
                     <CardTitle>Event details</CardTitle>
                     <CardDescription>

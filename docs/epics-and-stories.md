@@ -1,7 +1,7 @@
 # Epics And Stories
 
 **Version:** 1.6  
-**Last Updated:** April 16, 2026
+**Last Updated:** April 17, 2026
 
 ---
 
@@ -798,7 +798,7 @@ Every implementation task should map back to a story in this file. If the work d
 
 ### E09-S01: Create Ministry Domain Model
 
-- Status: Planned
+- Status: Done
 - Objective: Introduce first-class ministry records that replace ad hoc ministry naming.
 - Problem this solves: ministry names currently appear as event text and cannot be managed, reused, or used for team membership.
 - In scope:
@@ -830,7 +830,7 @@ Every implementation task should map back to a story in this file. If the work d
 
 ### E09-S02: Add Ministry Memberships To Members
 
-- Status: Planned
+- Status: Done
 - Objective: Allow a member to belong to many ministries with simple membership roles.
 - Problem this solves: staff need to know which members serve in which ministries before scheduling volunteers.
 - In scope:
@@ -861,7 +861,7 @@ Every implementation task should map back to a story in this file. If the work d
 
 ### E09-S03: Convert Events To Ministry Relationship
 
-- Status: Planned
+- Status: Done
 - Objective: Replace free-text event ministry values with explicit ministry relationships.
 - Problem this solves: events need stable ministry ownership before volunteer assignments can be filtered and validated.
 - In scope:
@@ -892,7 +892,7 @@ Every implementation task should map back to a story in this file. If the work d
 
 ### E09-S04: Assign Volunteers To Events
 
-- Status: Planned
+- Status: Done
 - Objective: Schedule ministry members as volunteers for specific events.
 - Problem this solves: staff need to know who is serving at a specific event or service-related activity.
 - In scope:

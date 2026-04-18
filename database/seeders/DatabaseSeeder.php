@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\RoleName;
 use App\Models\User;
+use App\RoleName;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(AccessControlSeeder::class);
         $this->call(FundSeeder::class);
+        $this->call(MinistrySeeder::class);
 
         $user = User::factory()->create([
             'name' => 'Test User',

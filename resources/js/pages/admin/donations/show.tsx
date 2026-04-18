@@ -56,7 +56,7 @@ export default function DonationShow({
                             </Button>
                         </div>
 
-                        <Card className="border-white/70 bg-white/85 py-0 shadow-sm dark:border-white/10 dark:bg-black/20">
+                        <Card className="border-white/70 bg-white/85 shadow-sm dark:border-white/10 dark:bg-black/20">
                             <CardHeader>
                                 <CardTitle>Record status</CardTitle>
                                 <CardDescription>
@@ -84,7 +84,7 @@ export default function DonationShow({
                 ) : null}
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Donation details</CardTitle>
                             <CardDescription>
@@ -123,7 +123,7 @@ export default function DonationShow({
                         </CardContent>
                     </Card>
 
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Donor context</CardTitle>
                             <CardDescription>

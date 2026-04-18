@@ -4,6 +4,7 @@ import {
     CalendarDays,
     Home,
     Mail,
+    Network,
     Phone,
     UserRoundPen,
 } from 'lucide-react';
@@ -17,11 +18,18 @@ import {
 } from '@/components/ui/card';
 import { useAdminCapabilities } from '@/hooks/use-admin-capabilities';
 import { dashboard } from '@/routes';
+import { show as eventsShow } from '@/routes/events';
 import { show as householdsShow } from '@/routes/households';
 import { edit as membersEdit, index as membersIndex } from '@/routes/members';
+import { show as ministriesShow } from '@/routes/ministries';
 import type { MemberShowPageProps } from '@/types';
 
-export default function MemberShow({ member, status }: MemberShowPageProps) {
+export default function MemberShow({
+    member,
+    ministries,
+    assignments,
+    status,
+}: MemberShowPageProps) {
     const can = useAdminCapabilities();
 
     return (
@@ -84,7 +92,7 @@ export default function MemberShow({ member, status }: MemberShowPageProps) {
                             </div>
                         </div>
 
-                        <Card className="border-white/70 bg-white/85 py-0 shadow-sm dark:border-white/10 dark:bg-black/20">
+                        <Card className="border-white/70 bg-white/85 shadow-sm dark:border-white/10 dark:bg-black/20">
                             <CardHeader>
                                 <CardTitle>Profile summary</CardTitle>
                                 <CardDescription>
@@ -122,7 +130,7 @@ export default function MemberShow({ member, status }: MemberShowPageProps) {
                 ) : null}
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Contact and profile details</CardTitle>
                             <CardDescription>
@@ -203,12 +211,12 @@ export default function MemberShow({ member, status }: MemberShowPageProps) {
                         </CardContent>
                     </Card>
 
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
-                            <CardTitle>Household context</CardTitle>
+                            <CardTitle>Serving context</CardTitle>
                             <CardDescription>
-                                Household records stay optional, but they now
-                                link directly back to member profiles.
+                                Household, ministry, and event assignment
+                                relationships.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4 text-sm text-foreground/80">
@@ -244,6 +252,72 @@ export default function MemberShow({ member, status }: MemberShowPageProps) {
                                     yet.
                                 </div>
                             )}
+
+                            <div className="rounded-lg border bg-muted/40 p-4">
+                                <div className="mb-2 flex items-center gap-2 font-medium">
+                                    <Network className="size-4" />
+                                    Ministries
+                                </div>
+                                {ministries.length > 0 ? (
+                                    <div className="grid gap-2">
+                                        {ministries.map((ministry) => (
+                                            <Link
+                                                key={ministry.id}
+                                                href={ministriesShow({
+                                                    ministry: ministry.id,
+                                                })}
+                                                prefetch
+                                                className="rounded-md border bg-background px-3 py-2 transition-colors hover:bg-muted/40"
+                                            >
+                                                <span className="font-medium">
+                                                    {ministry.name}
+                                                </span>
+                                                <span className="ml-2 text-muted-foreground">
+                                                    {ministry.roleLabel}
+                                                </span>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-muted-foreground">
+                                        This member is not assigned to a
+                                        ministry yet.
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="rounded-lg border bg-muted/40 p-4">
+                                <div className="mb-2 flex items-center gap-2 font-medium">
+                                    <CalendarDays className="size-4" />
+                                    Volunteer assignments
+                                </div>
+                                {assignments.length > 0 ? (
+                                    <div className="grid gap-2">
+                                        {assignments.map((assignment) => (
+                                            <Link
+                                                key={assignment.id}
+                                                href={eventsShow({
+                                                    event: assignment.eventId,
+                                                })}
+                                                prefetch
+                                                className="rounded-md border bg-background px-3 py-2 transition-colors hover:bg-muted/40"
+                                            >
+                                                <div className="font-medium">
+                                                    {assignment.servingRole}
+                                                </div>
+                                                <div className="text-muted-foreground">
+                                                    {assignment.eventName} |{' '}
+                                                    {assignment.statusLabel}
+                                                </div>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-muted-foreground">
+                                        No event assignments are scheduled.
+                                    </p>
+                                )}
+                            </div>
 
                             <div className="rounded-lg border bg-muted/40 p-4">
                                 <div className="mb-2 flex items-center gap-2 font-medium">

@@ -1,13 +1,16 @@
 <?php
 
-use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\Access\AuditLogController;
 use App\Http\Controllers\Admin\Access\RoleController;
 use App\Http\Controllers\Admin\Access\StaffUserController;
+use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\DonationController;
 use App\Http\Controllers\Admin\EventController;
+use App\Http\Controllers\Admin\EventVolunteerAssignmentController;
 use App\Http\Controllers\Admin\HouseholdController;
 use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\MinistryController;
+use App\Http\Controllers\Admin\MinistryMemberController;
 use App\PermissionName;
 use Illuminate\Support\Facades\Route;
 
@@ -90,6 +93,35 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
         Route::patch('{event}', [EventController::class, 'update'])
             ->name('update')
             ->can(PermissionName::ManageEvents->value);
+        Route::post('{event}/volunteer-assignments', [EventVolunteerAssignmentController::class, 'store'])
+            ->name('volunteer-assignments.store')
+            ->can(PermissionName::ManageMinistries->value);
+        Route::patch('{event}/volunteer-assignments/{volunteerAssignment}', [EventVolunteerAssignmentController::class, 'update'])
+            ->name('volunteer-assignments.update')
+            ->can(PermissionName::ManageMinistries->value);
+    });
+    Route::prefix('ministries')->name('ministries.')->group(function () {
+        Route::get('/', [MinistryController::class, 'index'])
+            ->name('index')
+            ->can(PermissionName::ViewMinistries->value);
+        Route::get('create', [MinistryController::class, 'create'])
+            ->name('create')
+            ->can(PermissionName::ManageMinistries->value);
+        Route::post('/', [MinistryController::class, 'store'])
+            ->name('store')
+            ->can(PermissionName::ManageMinistries->value);
+        Route::get('{ministry}', [MinistryController::class, 'show'])
+            ->name('show')
+            ->can(PermissionName::ViewMinistries->value);
+        Route::get('{ministry}/edit', [MinistryController::class, 'edit'])
+            ->name('edit')
+            ->can(PermissionName::ManageMinistries->value);
+        Route::patch('{ministry}', [MinistryController::class, 'update'])
+            ->name('update')
+            ->can(PermissionName::ManageMinistries->value);
+        Route::put('{ministry}/members', [MinistryMemberController::class, 'update'])
+            ->name('members.update')
+            ->can(PermissionName::ManageMinistries->value);
     });
     Route::prefix('donations')->name('donations.')->group(function () {
         Route::get('/', [DonationController::class, 'index'])

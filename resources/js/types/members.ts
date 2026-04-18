@@ -73,6 +73,24 @@ export type MemberDetail = {
     updatedAt: string | null;
 };
 
+export type MemberMinistrySummary = {
+    id: number;
+    name: string;
+    role: string;
+    roleLabel: string;
+};
+
+export type MemberAssignmentSummary = {
+    id: number;
+    eventId: number;
+    eventName: string;
+    ministryId: number;
+    ministryName: string;
+    servingRole: string;
+    status: string;
+    statusLabel: string;
+};
+
 export type MembersIndexPageProps = {
     members: MemberListItem[];
     counts: {
@@ -90,5 +108,7 @@ export type MemberFormPageProps = {
 
 export type MemberShowPageProps = {
     member: MemberDetail;
+    ministries: MemberMinistrySummary[];
+    assignments: MemberAssignmentSummary[];
     status?: string;
 };

@@ -1,6 +1,11 @@
+import type { MinistryOption } from './ministries';
+
 export type EventListItem = {
     id: number;
     name: string;
+    eventType: string;
+    eventTypeLabel: string;
+    ministryId: number | null;
     ministry: string;
     startsAt: string | null;
     startsAtDisplay: string | null;
@@ -13,6 +18,9 @@ export type EventListItem = {
 export type EventFormData = {
     id: number;
     name: string;
+    eventType: string;
+    eventTypeLabel: string;
+    ministryId: number | null;
     ministry: string;
     startsAt: string;
     startsAtInput: string;
@@ -26,8 +34,40 @@ export type EventDetail = EventFormData & {
     startsAtDisplay: string;
     endsAtDisplay: string | null;
     attendanceSessionCount: number;
+    volunteerAssignmentCount: number;
     createdAt: string | null;
     updatedAt: string | null;
+};
+
+export type EventVolunteerAssignment = {
+    id: number;
+    memberId: number;
+    memberName: string;
+    ministryId: number;
+    ministryName: string;
+    servingRole: string;
+    status: string;
+    statusLabel: string;
+    notes: string | null;
+};
+
+export type EventVolunteerOption = {
+    id: number;
+    fullName: string;
+    ministryId: number;
+    ministryName: string;
+};
+
+export type EventVolunteerAssignmentGroup = {
+    id: number;
+    name: string;
+    assignmentCount: number;
+    assignments: EventVolunteerAssignment[];
+};
+
+export type AssignmentStatusOption = {
+    value: string;
+    label: string;
 };
 
 export type EventAttendanceSession = {
@@ -47,6 +87,12 @@ export type EventOption = {
     startsAtDisplay: string;
 };
 
+export type EventTypeOption = {
+    value: string;
+    label: string;
+    description: string;
+};
+
 export type EventsIndexPageProps = {
     events: EventListItem[];
     counts: {
@@ -58,10 +104,16 @@ export type EventsIndexPageProps = {
 
 export type EventFormPageProps = {
     event: EventFormData | null;
+    eventTypes: EventTypeOption[];
+    ministries: MinistryOption[];
 };
 
 export type EventShowPageProps = {
     event: EventDetail;
     attendanceSessions: EventAttendanceSession[];
+    volunteerAssignments: EventVolunteerAssignment[];
+    volunteerAssignmentGroups: EventVolunteerAssignmentGroup[];
+    volunteerOptions: EventVolunteerOption[];
+    assignmentStatuses: AssignmentStatusOption[];
     status?: string;
 };

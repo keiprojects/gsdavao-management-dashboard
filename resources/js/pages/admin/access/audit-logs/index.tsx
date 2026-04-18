@@ -1,7 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowRight, FileClock, ShieldCheck } from 'lucide-react';
-import { AdminEmptyState } from '@/components/admin/empty-state';
+import { useMemo } from 'react';
 import { AdminStatsCard, AdminStatsGrid } from '@/components/admin/stats-card';
+import { AdminRecordsDataTable } from '@/components/shadcn-studio/data-table/admin-records-data-table';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -14,12 +17,97 @@ import { dashboard } from '@/routes';
 import { index as auditLogsIndex } from '@/routes/audit-logs';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as staffUsersIndex } from '@/routes/staff-users';
-import type { AuditLogIndexPageProps } from '@/types';
+import type { AuditLogIndexPageProps, AuditLogSummary } from '@/types';
 
 export default function AuditLogsIndex({
     auditLogs,
     counts,
 }: AuditLogIndexPageProps) {
+    const columns = useMemo<ColumnDef<AuditLogSummary>[]>(
+        () => [
+            {
+                accessorKey: 'summary',
+                header: 'Activity',
+                cell: ({ row }) => (
+                    <div className="min-w-72">
+                        <div className="font-medium">
+                            {row.original.summary}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                            {row.original.action}
+                        </div>
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'actorName',
+                header: 'Actor',
+                cell: ({ row }) => (
+                    <div className="min-w-48">
+                        <div className="font-medium">
+                            {row.original.actorName}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                            {row.original.actorEmail ?? 'No email'}
+                        </div>
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'subjectType',
+                header: 'Subject',
+                cell: ({ row }) => (
+                    <div className="text-muted-foreground">
+                        {row.original.subjectType
+                            ? `${row.original.subjectType} #${row.original.subjectId}`
+                            : 'No subject'}
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'occurredAtDisplay',
+                header: 'Occurred',
+                cell: ({ row }) => (
+                    <div className="text-muted-foreground">
+                        {row.original.occurredAtDisplay ?? 'Unknown'}
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'changes',
+                header: 'Changes',
+                cell: ({ row }) => (
+                    <div className="flex flex-wrap gap-2">
+                        {row.original.changes.length > 0 ? (
+                            row.original.changes.slice(0, 3).map((change) => (
+                                <Badge
+                                    key={`${row.original.id}-${change.field}`}
+                                    variant="secondary"
+                                >
+                                    {change.field}
+                                </Badge>
+                            ))
+                        ) : (
+                            <span className="text-muted-foreground">
+                                No field changes
+                            </span>
+                        )}
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'ipAddress',
+                header: 'IP address',
+                cell: ({ row }) => (
+                    <div className="text-muted-foreground">
+                        {row.original.ipAddress ?? 'Unavailable'}
+                    </div>
+                ),
+            },
+        ],
+        [],
+    );
+
     return (
         <>
             <Head title="Audit Logs" />
@@ -66,14 +154,20 @@ export default function AuditLogsIndex({
                         title="Total records"
                         value={counts.total}
                         status={counts.total > 0 ? 'within' : 'unknown'}
-                        range={counts.total > 0 ? 'Audit active' : 'No activity yet'}
+                        range={
+                            counts.total > 0
+                                ? 'Audit active'
+                                : 'No activity yet'
+                        }
                         icon={FileClock}
                     />
                     <AdminStatsCard
                         title="Today"
                         value={counts.today}
                         status={counts.today > 0 ? 'within' : 'observe'}
-                        range={counts.today > 0 ? 'Activity today' : 'Quiet today'}
+                        range={
+                            counts.today > 0 ? 'Activity today' : 'Quiet today'
+                        }
                         icon={FileClock}
                     />
                     <AdminStatsCard
@@ -86,110 +180,49 @@ export default function AuditLogsIndex({
                     <AdminStatsCard
                         title="Donation records"
                         value={counts.donationChanges}
-                        status={counts.donationChanges > 0 ? 'within' : 'observe'}
+                        status={
+                            counts.donationChanges > 0 ? 'within' : 'observe'
+                        }
                         range={`${counts.donationChanges} finance changes`}
                         icon={FileClock}
                     />
                 </AdminStatsGrid>
 
-                <Card className="py-0">
+                <Card>
                     <CardHeader>
                         <CardTitle>Recent activity</CardTitle>
                         <CardDescription>
                             Newest audited actions appear first.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-4">
-                        {auditLogs.length > 0 ? (
-                            auditLogs.map((auditLog) => (
-                                <div
-                                    key={auditLog.id}
-                                    className="rounded-lg border bg-muted/25 p-4"
-                                >
-                                    <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                                        <div className="space-y-4">
-                                            <div className="flex items-start gap-3">
-                                                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-background shadow-sm">
-                                                    <FileClock className="size-5 text-muted-foreground" />
-                                                </div>
-                                                <div className="space-y-1">
-                                                    <h2 className="font-semibold">
-                                                        {auditLog.summary}
-                                                    </h2>
-                                                    <p className="text-sm text-muted-foreground">
-                                                        {auditLog.actorName}
-                                                        {auditLog.actorEmail
-                                                            ? ` | ${auditLog.actorEmail}`
-                                                            : ''}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                                <span>{auditLog.action}</span>
-                                                {auditLog.subjectType ? (
-                                                    <span>
-                                                        {auditLog.subjectType} #
-                                                        {auditLog.subjectId}
-                                                    </span>
-                                                ) : null}
-                                                {auditLog.occurredAtDisplay ? (
-                                                    <span>
-                                                        {
-                                                            auditLog.occurredAtDisplay
-                                                        }
-                                                    </span>
-                                                ) : null}
-                                                {auditLog.ipAddress ? (
-                                                    <span>
-                                                        {auditLog.ipAddress}
-                                                    </span>
-                                                ) : null}
-                                            </div>
-
-                                            {auditLog.changes.length > 0 ? (
-                                                <div className="grid gap-2 md:grid-cols-2">
-                                                    {auditLog.changes
-                                                        .slice(0, 6)
-                                                        .map((change) => (
-                                                            <div
-                                                                key={`${auditLog.id}-${change.field}`}
-                                                                className="rounded-lg border bg-background p-3 text-sm"
-                                                            >
-                                                                <div className="font-medium">
-                                                                    {
-                                                                        change.field
-                                                                    }
-                                                                </div>
-                                                                <div className="mt-1 grid gap-1 text-muted-foreground">
-                                                                    <span>
-                                                                        Before:{' '}
-                                                                        {
-                                                                            change.oldValue
-                                                                        }
-                                                                    </span>
-                                                                    <span>
-                                                                        After:{' '}
-                                                                        {
-                                                                            change.newValue
-                                                                        }
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                </div>
-                                            ) : null}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))
-                        ) : (
-                            <AdminEmptyState
-                                icon={ShieldCheck}
-                                title="No audit records yet"
-                                description="Sensitive activity will appear here after staff roles, member records, household records, attendance entries, events, or donations are changed."
-                            />
-                        )}
+                    <CardContent>
+                        <AdminRecordsDataTable
+                            data={auditLogs}
+                            columns={columns}
+                            searchPlaceholder="Search audit logs..."
+                            emptyMessage="No audit records found."
+                            globalFilterFn={(row, _columnId, filterValue) =>
+                                [
+                                    row.original.summary,
+                                    row.original.action,
+                                    row.original.actorName,
+                                    row.original.actorEmail,
+                                    row.original.subjectType,
+                                    row.original.subjectId
+                                        ? String(row.original.subjectId)
+                                        : null,
+                                    row.original.occurredAtDisplay,
+                                    row.original.ipAddress,
+                                    ...row.original.changes.map(
+                                        (change) => change.field,
+                                    ),
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ')
+                                    .toLowerCase()
+                                    .includes(String(filterValue).toLowerCase())
+                            }
+                        />
                     </CardContent>
                 </Card>
             </div>

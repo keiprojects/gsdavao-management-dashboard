@@ -93,7 +93,7 @@ export default function HouseholdShow({
                             </div>
                         </div>
 
-                        <Card className="border-white/70 bg-white/85 py-0 shadow-sm dark:border-white/10 dark:bg-black/20">
+                        <Card className="border-white/70 bg-white/85 shadow-sm dark:border-white/10 dark:bg-black/20">
                             <CardHeader>
                                 <CardTitle>Household summary</CardTitle>
                                 <CardDescription>
@@ -126,7 +126,7 @@ export default function HouseholdShow({
                 ) : null}
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Associated members</CardTitle>
                             <CardDescription>
@@ -192,7 +192,7 @@ export default function HouseholdShow({
                         </CardContent>
                     </Card>
 
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Contact details</CardTitle>
                             <CardDescription>

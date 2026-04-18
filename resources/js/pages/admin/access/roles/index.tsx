@@ -1,5 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
+import type { ColumnDef } from '@tanstack/react-table';
 import { ArrowRight, LockKeyhole } from 'lucide-react';
+import { useMemo } from 'react';
+import { AdminRecordsDataTable } from '@/components/shadcn-studio/data-table/admin-records-data-table';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -11,12 +15,43 @@ import {
 import { dashboard } from '@/routes';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as staffUsersIndex } from '@/routes/staff-users';
-import type { AccessBlueprintPageProps } from '@/types';
+import type { AccessBlueprintPageProps, AccessRoleSummary } from '@/types';
 
 export default function RolesIndex({
     roles,
     permissionGroups,
 }: AccessBlueprintPageProps) {
+    const columns = useMemo<ColumnDef<AccessRoleSummary>[]>(
+        () => [
+            {
+                accessorKey: 'name',
+                header: 'Role',
+                cell: ({ row }) => (
+                    <div className="min-w-56">
+                        <div className="font-medium">{row.original.name}</div>
+                        <div className="text-sm leading-6 text-muted-foreground">
+                            {row.original.description}
+                        </div>
+                    </div>
+                ),
+            },
+            {
+                accessorKey: 'permissions',
+                header: 'Permissions',
+                cell: ({ row }) => (
+                    <div className="flex max-w-xl flex-wrap gap-2">
+                        {row.original.permissions.map((permission) => (
+                            <Badge key={permission} variant="secondary">
+                                {permission}
+                            </Badge>
+                        ))}
+                    </div>
+                ),
+            },
+        ],
+        [],
+    );
+
     return (
         <>
             <Head title="Roles" />
@@ -56,7 +91,7 @@ export default function RolesIndex({
                 </section>
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Seeded roles</CardTitle>
                             <CardDescription>
@@ -64,33 +99,30 @@ export default function RolesIndex({
                                 the first pass.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="grid gap-4 md:grid-cols-2">
-                            {roles.map((role) => (
-                                <div
-                                    key={role.name}
-                                    className="rounded-lg border bg-muted/25 p-4"
-                                >
-                                    <h2 className="font-semibold">
-                                        {role.name}
-                                    </h2>
-                                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                                        {role.description}
-                                    </p>
-                                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                                        {role.permissions.map((permission) => (
-                                            <span
-                                                key={`${role.name}-${permission}`}
-                                            >
-                                                {permission}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            ))}
+                        <CardContent>
+                            <AdminRecordsDataTable
+                                data={roles}
+                                columns={columns}
+                                searchPlaceholder="Search roles..."
+                                emptyMessage="No roles found."
+                                globalFilterFn={(row, _columnId, filterValue) =>
+                                    [
+                                        row.original.name,
+                                        row.original.description,
+                                        ...row.original.permissions,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' ')
+                                        .toLowerCase()
+                                        .includes(
+                                            String(filterValue).toLowerCase(),
+                                        )
+                                }
+                            />
                         </CardContent>
                     </Card>
 
-                    <Card className="py-0">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Module permissions</CardTitle>
                             <CardDescription>

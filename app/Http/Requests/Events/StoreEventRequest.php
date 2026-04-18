@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Events;
 
+use App\EventType;
 use App\Models\Event;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreEventRequest extends FormRequest
 {
@@ -24,7 +26,13 @@ class StoreEventRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'ministry' => ['required', 'string', 'max:255'],
+            'event_type' => ['required', Rule::in(EventType::values())],
+            'ministry_id' => [
+                Rule::requiredIf(fn (): bool => $this->input('event_type') === EventType::Ministry->value),
+                'nullable',
+                'integer',
+                Rule::exists('ministries', 'id'),
+            ],
             'starts_at' => ['required', 'date'],
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
             'location' => ['nullable', 'string', 'max:255'],
