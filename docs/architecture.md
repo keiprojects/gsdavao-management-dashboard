@@ -1,6 +1,6 @@
 # Church Admin Dashboard Architecture
 
-**Version:** 2.0  
+**Version:** 2.1  
 **Last Updated:** April 18, 2026  
 **Stack:** Laravel 13 + Inertia v3 + React 19 + TypeScript + Tailwind 4 + Fortify + Wayfinder + Boost
 
@@ -76,6 +76,10 @@ The repository now includes the Phase 1 church-admin shell built on top of the L
 - member-to-ministry roster memberships with leader/member roles
 - event `ministry_id` relationship with backfill from legacy event ministry text
 - event-level volunteer assignment model, policy, admin workflow, and member/ministry validation
+- finance transaction, offering batch, and expense category domain models, migrations, factories, seeders, policies, and management pages
+- finance ledger list, create, detail, Sunday offering batch, and expense recording workflows
+- finance summary action with income, expense, net movement, giving, fund, category, and date-window aggregates
+- role-aware finance sidebar visibility and dashboard finance metric restrictions
 - shared admin empty-state component used across major low-data module lists
 - full feature test database refresh baseline with broad Pest regression coverage passing
 - shared sidebar and layout components
@@ -85,9 +89,8 @@ The repository now includes the Phase 1 church-admin shell built on top of the L
 ### What Does Not Exist Yet
 
 - church-specific reporting contracts outside the people domain
-- finance ledger records for expenses and non-donation income
-- anonymous Sunday offering batch tracking for basket collections
 - advanced volunteer availability, rotations, confirmations, and non-member volunteer records
+- formal accounting exports, reconciliation, approvals, recurring expenses, and budget variance reporting
 
 This matters because the architecture must support an **incremental migration** from starter-kit structure rather than assuming a greenfield app.
 
@@ -115,7 +118,7 @@ The first post-v1 module set is now implemented:
 1. Ministries
 2. Volunteer scheduling
 
-The next planned post-v1 module set expands church finance tracking:
+The next post-v1 module set is now implemented:
 
 1. Finance ledger
 2. Sunday offering batch tracking
@@ -477,7 +480,7 @@ This section defines the intended responsibility of each business module.
 - finance-oriented access controls
 - giving summaries for dashboard and finance review
 
-**Planned direction:** donations remain the detailed giving workflow for online giving, donor-name gifts, and member-linked gifts. Anonymous Sunday basket collections should be handled by the Finance module as offering batch income instead of forcing every cash gift into an individual donor record.
+**Implemented direction:** donations remain the detailed giving workflow for online giving, donor-name gifts, and member-linked gifts. Anonymous Sunday basket collections are handled by the Finance module as offering batch income instead of forcing every cash gift into an individual donor record.
 
 ### Finance
 
@@ -493,7 +496,7 @@ This section defines the intended responsibility of each business module.
 - payment references
 - finance summaries for dashboard and review
 
-**Planned boundaries:**
+**Implemented boundaries:**
 
 - use batch totals for basket tithes and offerings when donor identity is not collected
 - keep donation records available for online, named, and member-linked giving
@@ -651,9 +654,9 @@ This is a planning-level model outline, not final schema.
 - `volunteer_assignments`: event-level ministry volunteer assignments
 - `funds`: donation categories or allocation buckets
 - `donations`: giving records
-- `finance_transactions`: planned ledger entries for income and expenses
-- `offering_batches`: planned counted totals for anonymous Sunday basket giving
-- `expense_categories`: planned grouping records for church expenses
+- `finance_transactions`: ledger entries for income and expenses
+- `offering_batches`: counted totals for anonymous Sunday basket giving
+- `expense_categories`: grouping records for church expenses
 - `audit_logs`: reviewable operational history
 
 ### Important Relationship Direction
@@ -881,9 +884,9 @@ Donation write behavior is intentionally limited to creation for v1 Phase 6. Det
 
 ### Finance Ledger And Offering Tracking
 
-Epic 10 should expand finance from donation-only records into ledger-oriented tracking for income, expenses, and Sunday offering batches. Anonymous basket tithes and offerings should be recorded as counted batch totals by service date and fund, without requiring envelopes, donor names, or member links.
+Epic 10 expands finance from donation-only records into ledger-oriented tracking for income, expenses, and Sunday offering batches. Anonymous basket tithes and offerings are recorded as counted batch totals by service date and fund, without requiring envelopes, donor names, or member links.
 
-Existing donations remain the source for online, named, or member-linked giving. Finance summaries should combine relevant donation income and offering batch income while keeping expense tracking separate enough to calculate total income, total expenses, and net movement for date windows.
+Existing donations remain the source for online, named, or member-linked giving. Finance summaries combine donation income, ledger income, offering batch income, and expenses to calculate total income, total expenses, total giving, and net movement for selected date windows.
 
 ---
 

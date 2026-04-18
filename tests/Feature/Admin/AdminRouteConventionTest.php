@@ -3,6 +3,7 @@
 use App\Models\AttendanceSession;
 use App\Models\Donation;
 use App\Models\Event;
+use App\Models\FinanceTransaction;
 use App\Models\Household;
 use App\Models\Member;
 use App\Models\Ministry;
@@ -26,6 +27,7 @@ dataset('admin module pages', [
     ['events.index', '/admin/events', 'admin/events/index'],
     ['ministries.index', '/admin/ministries', 'admin/ministries/index'],
     ['donations.index', '/admin/donations', 'admin/donations/index'],
+    ['finance.index', '/admin/finance', 'admin/finance/index'],
     ['staff-users.index', '/admin/access/users', 'admin/access/users/index'],
     ['roles.index', '/admin/access/roles', 'admin/access/roles/index'],
     ['audit-logs.index', '/admin/access/audit-logs', 'admin/access/audit-logs/index'],
@@ -198,4 +200,35 @@ test('super admins can visit the donation route set', function () {
     $this->get(route('donations.show', $donation))
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page->component('admin/donations/show'));
+});
+
+test('super admins can visit the finance route set', function () {
+    $user = User::factory()->create();
+    $user->assignRole(RoleName::SuperAdmin);
+
+    $transaction = FinanceTransaction::factory()->income()->create();
+
+    $this->actingAs($user);
+
+    expect(route('finance.create', absolute: false))->toBe('/admin/finance/create');
+    expect(route('finance.offering-batches.create', absolute: false))->toBe('/admin/finance/offering-batches/create');
+    expect(route('finance.expenses.create', absolute: false))->toBe('/admin/finance/expenses/create');
+    expect(route('finance.expense-categories.create', absolute: false))->toBe('/admin/finance/expense-categories/create');
+    expect(route('finance.show', $transaction, absolute: false))->toBe("/admin/finance/{$transaction->id}");
+
+    $this->get(route('finance.create'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/finance/create'));
+    $this->get(route('finance.offering-batches.create'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/finance/offering-batches/create'));
+    $this->get(route('finance.expenses.create'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/finance/expenses/create'));
+    $this->get(route('finance.expense-categories.create'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/finance/expense-categories/create'));
+    $this->get(route('finance.show', $transaction))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/finance/show'));
 });

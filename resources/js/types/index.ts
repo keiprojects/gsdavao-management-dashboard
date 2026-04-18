@@ -5,6 +5,7 @@ export type * from './attendance';
 export type * from './dashboard';
 export type * from './donations';
 export type * from './events';
+export type * from './finance';
 export type * from './households';
 export type * from './members';
 export type * from './ministries';

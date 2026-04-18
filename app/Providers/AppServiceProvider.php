@@ -4,17 +4,21 @@ namespace App\Providers;
 
 use App\Models\AttendanceSession;
 use App\Models\Event;
+use App\Models\FinanceTransaction;
 use App\Models\Household;
 use App\Models\Member;
 use App\Models\Ministry;
+use App\Models\OfferingBatch;
 use App\Models\User;
 use App\Models\VolunteerAssignment;
 use App\PermissionName;
 use App\Policies\AttendanceSessionPolicy;
 use App\Policies\EventPolicy;
+use App\Policies\FinanceTransactionPolicy;
 use App\Policies\HouseholdPolicy;
 use App\Policies\MemberPolicy;
 use App\Policies\MinistryPolicy;
+use App\Policies\OfferingBatchPolicy;
 use App\Policies\VolunteerAssignmentPolicy;
 use App\RoleName;
 use Carbon\CarbonImmutable;
@@ -80,6 +84,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Household::class, HouseholdPolicy::class);
         Gate::policy(Ministry::class, MinistryPolicy::class);
         Gate::policy(VolunteerAssignment::class, VolunteerAssignmentPolicy::class);
+        Gate::policy(FinanceTransaction::class, FinanceTransactionPolicy::class);
+        Gate::policy(OfferingBatch::class, OfferingBatchPolicy::class);
 
         foreach (PermissionName::cases() as $permission) {
             Gate::define($permission->value, fn (User $user): bool => $user->hasPermission($permission));

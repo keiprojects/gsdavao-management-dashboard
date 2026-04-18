@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(AccessControlSeeder::class);
         $this->call(FundSeeder::class);
+        $this->call(ExpenseCategorySeeder::class);
         $this->call(MinistrySeeder::class);
 
         $user = User::factory()->create([

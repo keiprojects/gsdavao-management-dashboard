@@ -17,6 +17,8 @@ enum PermissionName: string
     case ManageMinistries = 'ministries.manage';
     case ViewDonations = 'donations.view';
     case ManageDonations = 'donations.manage';
+    case ViewFinance = 'finance.view';
+    case ManageFinance = 'finance.manage';
     case ViewAccess = 'access.view';
     case ManageStaffUsers = 'staff-users.manage';
     case ManageRoles = 'roles.manage';
@@ -38,6 +40,8 @@ enum PermissionName: string
             self::ManageMinistries => 'Manage ministries',
             self::ViewDonations => 'View donations',
             self::ManageDonations => 'Manage donations',
+            self::ViewFinance => 'View finance ledger',
+            self::ManageFinance => 'Manage finance ledger',
             self::ViewAccess => 'View access administration',
             self::ManageStaffUsers => 'Manage staff users',
             self::ManageRoles => 'Manage roles',
@@ -61,6 +65,8 @@ enum PermissionName: string
             self::ManageMinistries => 'Create or update ministries, ministry rosters, and event volunteer assignments.',
             self::ViewDonations => 'Open finance screens and review giving records.',
             self::ManageDonations => 'Create or update donation records in Epic 6.',
+            self::ViewFinance => 'Open the finance ledger and review income, expenses, offering batches, and summaries.',
+            self::ManageFinance => 'Record ledger income, Sunday offering batches, and church expenses.',
             self::ViewAccess => 'Review staff access roles, permissions, and authorization boundaries.',
             self::ManageStaffUsers => 'Assign roles to staff accounts in the access module.',
             self::ManageRoles => 'Change role-to-permission mappings when those controls are introduced.',
@@ -78,6 +84,7 @@ enum PermissionName: string
             self::ViewEvents, self::ManageEvents => 'Events',
             self::ViewMinistries, self::ManageMinistries => 'Ministries',
             self::ViewDonations, self::ManageDonations => 'Donations',
+            self::ViewFinance, self::ManageFinance => 'Finance',
             self::ViewAccess, self::ManageStaffUsers, self::ManageRoles, self::ViewAuditLogs => 'Access',
         };
     }
@@ -98,10 +105,12 @@ enum PermissionName: string
             self::ManageMinistries => 61,
             self::ViewDonations => 70,
             self::ManageDonations => 71,
-            self::ViewAccess => 80,
-            self::ManageStaffUsers => 81,
-            self::ManageRoles => 82,
-            self::ViewAuditLogs => 83,
+            self::ViewFinance => 80,
+            self::ManageFinance => 81,
+            self::ViewAccess => 90,
+            self::ManageStaffUsers => 91,
+            self::ManageRoles => 92,
+            self::ViewAuditLogs => 93,
         };
     }
 }

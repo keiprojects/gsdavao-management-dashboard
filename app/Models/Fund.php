@@ -23,6 +23,22 @@ class Fund extends Model
     }
 
     /**
+     * @return HasMany<FinanceTransaction, $this>
+     */
+    public function financeTransactions(): HasMany
+    {
+        return $this->hasMany(FinanceTransaction::class);
+    }
+
+    /**
+     * @return HasMany<OfferingBatch, $this>
+     */
+    public function offeringBatches(): HasMany
+    {
+        return $this->hasMany(OfferingBatch::class);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

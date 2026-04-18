@@ -1,6 +1,6 @@
 # Epics And Stories
 
-**Version:** 1.7  
+**Version:** 1.8  
 **Last Updated:** April 18, 2026
 
 ---
@@ -940,7 +940,7 @@ Every implementation task should map back to a story in this file. If the work d
 
 ### E10-S01: Create Finance Ledger Foundation
 
-- Status: Planned
+- Status: Done
 - Objective: Introduce a finance ledger model that can track church income and expenses beyond donation records.
 - Problem this solves: admins need to review both money coming in and money going out, not only online or member-linked donations.
 - In scope:
@@ -975,7 +975,7 @@ Every implementation task should map back to a story in this file. If the work d
 
 ### E10-S02: Record Sunday Offering Batch Totals
 
-- Status: Planned
+- Status: Done
 - Objective: Let finance staff record anonymous Sunday basket collections as counted batch totals.
 - Problem this solves: church members may give tithes and offerings in a basket without envelopes or names, so the system needs a non-donor-specific way to record offline giving.
 - In scope:
@@ -1010,7 +1010,7 @@ Every implementation task should map back to a story in this file. If the work d
 
 ### E10-S03: Add Expense Recording And Review
 
-- Status: Planned
+- Status: Done
 - Objective: Allow finance staff to record church expenses and review outgoing money.
 - Problem this solves: admins need visibility into church spending, reimbursements, bills, ministry expenses, and operational costs.
 - In scope:
@@ -1045,7 +1045,7 @@ Every implementation task should map back to a story in this file. If the work d
 
 ### E10-S04: Build Finance Dashboard Summaries
 
-- Status: Planned
+- Status: Done
 - Objective: Show finance-authorized admins practical summaries of income, expenses, and net movement.
 - Problem this solves: raw finance records are not enough for admin oversight.
 - In scope:

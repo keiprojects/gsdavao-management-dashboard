@@ -8,10 +8,10 @@ use App\RoleName;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -47,6 +47,22 @@ class User extends Authenticatable
     public function recordedDonations(): HasMany
     {
         return $this->hasMany(Donation::class, 'recorded_by_user_id');
+    }
+
+    /**
+     * @return HasMany<FinanceTransaction, $this>
+     */
+    public function recordedFinanceTransactions(): HasMany
+    {
+        return $this->hasMany(FinanceTransaction::class, 'recorded_by_user_id');
+    }
+
+    /**
+     * @return HasMany<OfferingBatch, $this>
+     */
+    public function recordedOfferingBatches(): HasMany
+    {
+        return $this->hasMany(OfferingBatch::class, 'recorded_by_user_id');
     }
 
     /**

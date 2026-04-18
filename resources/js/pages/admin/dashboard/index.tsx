@@ -6,6 +6,7 @@ import {
     Filter,
     HeartHandshake,
     Home,
+    Landmark,
     MapPin,
     RotateCcw,
     ShieldCheck,
@@ -40,6 +41,7 @@ import { dashboard } from '@/routes';
 import { index as attendanceIndex } from '@/routes/attendance';
 import { index as donationsIndex } from '@/routes/donations';
 import { index as eventsIndex, show as eventsShow } from '@/routes/events';
+import { index as financeIndex } from '@/routes/finance';
 import { index as householdsIndex } from '@/routes/households';
 import { index as membersIndex } from '@/routes/members';
 import { index as staffUsersIndex } from '@/routes/staff-users';
@@ -56,6 +58,7 @@ const metricIcons: Record<DashboardMetricKey, LucideIcon> = {
     households: Home,
     attendance: UserSquare2,
     donations: HeartHandshake,
+    finance: Landmark,
 };
 
 const attendanceChartConfig = {
@@ -77,6 +80,7 @@ const moduleLinks: Array<{
         | 'attendance'
         | 'events'
         | 'donations'
+        | 'finance'
         | 'access'
     >;
     title: string;
@@ -118,6 +122,14 @@ const moduleLinks: Array<{
         description: 'Giving records, funds, and finance summaries.',
         href: donationsIndex().url,
         icon: HeartHandshake,
+    },
+    {
+        key: 'finance',
+        title: 'Finance',
+        description:
+            'Ledger income, offering batches, expenses, and net movement.',
+        href: financeIndex().url,
+        icon: Landmark,
     },
     {
         key: 'access',
@@ -461,6 +473,13 @@ function resolveMetricStatus(metric: DashboardMetric): {
         };
     }
 
+    if (metric.key === 'finance') {
+        return {
+            status: numericValue >= 0 ? 'within' : 'observe',
+            range: metric.isRestricted ? 'Access required' : 'Net movement',
+        };
+    }
+
     return {
         status: 'unknown',
         range: 'Review needed',
@@ -717,6 +736,10 @@ function canOpenReminder(
 
     if (reminder.key === 'donations') {
         return can.donations;
+    }
+
+    if (reminder.key === 'finance') {
+        return can.finance;
     }
 
     if (reminder.key === 'households') {

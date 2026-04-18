@@ -2,7 +2,8 @@ export type DashboardMetricKey =
     | 'members'
     | 'households'
     | 'attendance'
-    | 'donations';
+    | 'donations'
+    | 'finance';
 
 export type DashboardMetric = {
     key: DashboardMetricKey;

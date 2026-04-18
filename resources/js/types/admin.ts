@@ -11,6 +11,8 @@ export type AdminCapabilities = {
     manageMinistries: boolean;
     donations: boolean;
     manageDonations: boolean;
+    finance: boolean;
+    manageFinance: boolean;
     access: boolean;
     manageStaffUsers: boolean;
     manageRoles: boolean;

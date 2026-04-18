@@ -7,10 +7,14 @@ use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\DonationController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\EventVolunteerAssignmentController;
+use App\Http\Controllers\Admin\ExpenseCategoryController;
+use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\FinanceExpenseController;
 use App\Http\Controllers\Admin\HouseholdController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MinistryController;
 use App\Http\Controllers\Admin\MinistryMemberController;
+use App\Http\Controllers\Admin\OfferingBatchController;
 use App\PermissionName;
 use Illuminate\Support\Facades\Route;
 
@@ -136,6 +140,38 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
         Route::get('{donation}', [DonationController::class, 'show'])
             ->name('show')
             ->can(PermissionName::ViewDonations->value);
+    });
+    Route::prefix('finance')->name('finance.')->group(function () {
+        Route::get('/', [FinanceController::class, 'index'])
+            ->name('index')
+            ->can(PermissionName::ViewFinance->value);
+        Route::get('create', [FinanceController::class, 'create'])
+            ->name('create')
+            ->can(PermissionName::ManageFinance->value);
+        Route::post('/', [FinanceController::class, 'store'])
+            ->name('store')
+            ->can(PermissionName::ManageFinance->value);
+        Route::get('offering-batches/create', [OfferingBatchController::class, 'create'])
+            ->name('offering-batches.create')
+            ->can(PermissionName::ManageFinance->value);
+        Route::post('offering-batches', [OfferingBatchController::class, 'store'])
+            ->name('offering-batches.store')
+            ->can(PermissionName::ManageFinance->value);
+        Route::get('expenses/create', [FinanceExpenseController::class, 'create'])
+            ->name('expenses.create')
+            ->can(PermissionName::ManageFinance->value);
+        Route::post('expenses', [FinanceExpenseController::class, 'store'])
+            ->name('expenses.store')
+            ->can(PermissionName::ManageFinance->value);
+        Route::get('expense-categories/create', [ExpenseCategoryController::class, 'create'])
+            ->name('expense-categories.create')
+            ->can(PermissionName::ManageFinance->value);
+        Route::post('expense-categories', [ExpenseCategoryController::class, 'store'])
+            ->name('expense-categories.store')
+            ->can(PermissionName::ManageFinance->value);
+        Route::get('{financeTransaction}', [FinanceController::class, 'show'])
+            ->name('show')
+            ->can(PermissionName::ViewFinance->value);
     });
 
     Route::prefix('access')->group(function () {

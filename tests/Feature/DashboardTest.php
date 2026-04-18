@@ -7,6 +7,7 @@ use App\Models\AttendanceEntry;
 use App\Models\AttendanceSession;
 use App\Models\Donation;
 use App\Models\Event;
+use App\Models\FinanceTransaction;
 use App\Models\Fund;
 use App\Models\Household;
 use App\Models\Member;
@@ -39,7 +40,7 @@ test('authenticated users can visit the dashboard', function () {
         ->assertSuccessful()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/dashboard/index')
-            ->has('metrics', 4)
+            ->has('metrics', 5)
             ->where('metrics.0.key', 'members')
             ->where('metrics.0.href', route('members.index'))
             ->where('metrics.0.value', '0')
@@ -47,6 +48,9 @@ test('authenticated users can visit the dashboard', function () {
             ->where('metrics.3.key', 'donations')
             ->where('metrics.3.value', 'Restricted')
             ->where('metrics.3.isRestricted', true)
+            ->where('metrics.4.key', 'finance')
+            ->where('metrics.4.value', 'Restricted')
+            ->where('metrics.4.isRestricted', true)
             ->where('filters.startDate', null)
             ->where('filters.endDate', null)
             ->where('filters.rangeLabel', 'all available data')
@@ -57,6 +61,8 @@ test('authenticated users can visit the dashboard', function () {
             ->where('admin.can.manageMembers', false)
             ->where('admin.can.access', false)
             ->where('admin.can.manageDonations', false)
+            ->where('admin.can.finance', false)
+            ->where('admin.can.manageFinance', false)
             ->where('admin.can.manageHouseholds', false)
             ->where('admin.can.manageStaffUsers', false));
 });
@@ -80,6 +86,8 @@ test('dashboard shared capability props reflect the assigned role permissions', 
             ->where('admin.can.manageEvents', false)
             ->where('admin.can.donations', true)
             ->where('admin.can.manageDonations', true)
+            ->where('admin.can.finance', true)
+            ->where('admin.can.manageFinance', true)
             ->where('admin.can.access', false)
             ->where('admin.can.manageStaffUsers', false)
             ->where('admin.can.manageRoles', false));
@@ -110,6 +118,49 @@ test('dashboard uses live donation totals when giving records exist', function (
             ->where('metrics.3.key', 'donations')
             ->where('metrics.3.value', 'PHP 1,250.50')
             ->where('metrics.3.isRestricted', false));
+});
+
+test('dashboard uses restricted finance net movement for authorized users only', function () {
+    $finance = User::factory()->create();
+    $finance->assignRole(RoleName::Finance);
+
+    $viewer = User::factory()->create();
+    $viewer->assignRole(RoleName::Viewer);
+
+    $fund = Fund::factory()->create();
+
+    Donation::factory()->create([
+        'fund_id' => $fund->id,
+        'amount' => 500,
+        'payment_method' => DonationPaymentMethod::Cash->value,
+    ]);
+    FinanceTransaction::factory()->income()->create([
+        'fund_id' => $fund->id,
+        'amount' => 1000,
+        'payment_method' => DonationPaymentMethod::Cash->value,
+    ]);
+    FinanceTransaction::factory()->expense()->create([
+        'amount' => 300,
+        'payment_method' => DonationPaymentMethod::BankTransfer->value,
+    ]);
+
+    $this->actingAs($finance);
+
+    $this->get(route('dashboard'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('metrics.4.key', 'finance')
+            ->where('metrics.4.value', 'PHP 1,200.00')
+            ->where('metrics.4.isRestricted', false));
+
+    $this->actingAs($viewer);
+
+    $this->get(route('dashboard'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('metrics.4.key', 'finance')
+            ->where('metrics.4.value', 'Restricted')
+            ->where('metrics.4.isRestricted', true));
 });
 
 test('dashboard uses live people totals when member and household records exist', function () {
@@ -270,6 +321,7 @@ test('dashboard metrics and widgets respond to selected date ranges', function (
             ->where('filters.rangeLabel', 'Apr 1, 2026 to Apr 30, 2026')
             ->where('metrics.2.value', '5')
             ->where('metrics.3.value', 'PHP 1,000.00')
+            ->where('metrics.4.value', 'PHP 1,000.00')
             ->has('attendanceTrend', 1)
             ->where('attendanceTrend.0.label', '2026-04-12')
             ->where('attendanceTrend.0.totalAttendance', 5)

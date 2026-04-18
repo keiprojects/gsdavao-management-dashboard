@@ -28,8 +28,9 @@ test('authorized staff can review the seeded role and permission blueprint', fun
             ->where('roles.1.name', 'Church Admin')
             ->where('permissionGroups.0.module', 'Dashboard')
             ->where('permissionGroups.5.module', 'Ministries')
-            ->where('permissionGroups.7.module', 'Access')
+            ->where('permissionGroups.7.module', 'Finance')
+            ->where('permissionGroups.8.module', 'Access')
             ->where('counts.roles', 5)
-            ->where('counts.permissions', 17)
+            ->where('counts.permissions', 19)
             ->where('seedStrategy.seeder', 'DatabaseSeeder -> AccessControlSeeder'));
 });

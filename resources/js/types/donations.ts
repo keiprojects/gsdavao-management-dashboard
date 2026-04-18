@@ -14,6 +14,7 @@ export type DonationListItem = {
 
 export type GivingCounts = {
     donations: number;
+    offeringBatches: number;
     totalAmount: string;
     totalAmountDisplay: string;
     averageGift: string;
@@ -25,6 +26,7 @@ export type GivingFundTotal = {
     id: number;
     name: string;
     donationCount: number;
+    offeringBatchCount: number;
     totalAmount: string;
     totalAmountDisplay: string;
 };
@@ -32,6 +34,7 @@ export type GivingFundTotal = {
 export type GivingDateSummary = {
     label: string;
     donationCount: number;
+    offeringBatchCount: number;
     totalAmount: string;
     totalAmountDisplay: string;
 };

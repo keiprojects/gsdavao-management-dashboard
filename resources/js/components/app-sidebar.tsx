@@ -3,6 +3,7 @@ import {
     CalendarClock,
     HeartHandshake,
     Home,
+    Landmark,
     LayoutGrid,
     Network,
     ScrollText,
@@ -28,6 +29,7 @@ import { index as attendanceIndex } from '@/routes/attendance';
 import { index as auditLogsIndex } from '@/routes/audit-logs';
 import { index as donationsIndex } from '@/routes/donations';
 import { index as eventsIndex } from '@/routes/events';
+import { index as financeIndex } from '@/routes/finance';
 import { index as householdsIndex } from '@/routes/households';
 import { index as membersIndex } from '@/routes/members';
 import { index as ministriesIndex } from '@/routes/ministries';
@@ -92,6 +94,12 @@ const navigationGroups: Array<NavGroup & { items: AdminNavItem[] }> = [
                 href: donationsIndex(),
                 icon: HeartHandshake,
                 capability: 'donations',
+            },
+            {
+                title: 'Finance',
+                href: financeIndex(),
+                icon: Landmark,
+                capability: 'finance',
             },
         ],
     },

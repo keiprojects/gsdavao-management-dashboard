@@ -2,6 +2,7 @@
 
 namespace App\Actions\Dashboard;
 
+use App\Actions\Finance\BuildFinanceSummary;
 use App\Models\AttendanceSession;
 use App\Models\Donation;
 use App\Models\Event;
@@ -15,6 +16,8 @@ use Illuminate\Support\Collection;
 
 class BuildDashboardReport
 {
+    public function __construct(private readonly BuildFinanceSummary $buildFinanceSummary) {}
+
     /**
      * @return array{
      *     filters: array{startDate: string|null, endDate: string|null, rangeLabel: string},
@@ -30,6 +33,7 @@ class BuildDashboardReport
         $end = $this->dateEnd($endDate);
         $hasDateWindow = $this->hasDateWindow($start, $end);
         $canViewDonations = $user?->can(PermissionName::ViewDonations->value) ?? false;
+        $canViewFinance = $user?->can(PermissionName::ViewFinance->value) ?? false;
 
         $memberCount = Member::query()->count();
         $householdCount = Household::query()->count();
@@ -52,6 +56,9 @@ class BuildDashboardReport
             : 0;
         $totalGiving = $canViewDonations
             ? (float) $this->donationsInWindow($start, $end)->sum('amount')
+            : 0;
+        $netFinanceMovement = $canViewFinance
+            ? $this->buildFinanceSummary->netMovement($startDate, $endDate)
             : 0;
 
         return [
@@ -96,6 +103,16 @@ class BuildDashboardReport
                     'href' => route('donations.index'),
                     'isRestricted' => ! $canViewDonations,
                 ],
+                [
+                    'key' => 'finance',
+                    'label' => 'Finance',
+                    'value' => $canViewFinance ? $this->money($netFinanceMovement) : 'Restricted',
+                    'context' => $canViewFinance
+                        ? 'Net movement includes donation income, ledger income, offering batches, and expenses in '.$this->rangeLabel($start, $end).'.'
+                        : 'Finance movement is available to finance-authorized staff.',
+                    'href' => route('finance.index'),
+                    'isRestricted' => ! $canViewFinance,
+                ],
             ],
             'attendanceTrend' => $attendanceTrendSessions
                 ->sortBy('sessionDate')
@@ -125,6 +142,8 @@ class BuildDashboardReport
                 $attendanceSessions->count(),
                 $upcomingEvents->count(),
                 $donationCount,
+                $canViewFinance,
+                $netFinanceMovement,
                 $memberCount,
                 $membersWithHouseholds,
             ),
@@ -204,6 +223,8 @@ class BuildDashboardReport
         int $attendanceSessionCount,
         int $upcomingEventCount,
         int $donationCount,
+        bool $canViewFinance,
+        float $netFinanceMovement,
         int $memberCount,
         int $membersWithHouseholds,
     ): array {
@@ -244,6 +265,26 @@ class BuildDashboardReport
                 'key' => 'donations-restricted',
                 'title' => 'Giving totals restricted',
                 'description' => 'Donation summaries remain hidden unless this staff account has finance access.',
+                'href' => null,
+                'tone' => 'neutral',
+            ];
+        }
+
+        if ($canViewFinance && $netFinanceMovement === 0.0) {
+            $reminders[] = [
+                'key' => 'finance',
+                'title' => 'No finance movement in this window',
+                'description' => 'Record ledger income, offerings, or expenses to populate net finance movement.',
+                'href' => route('finance.index'),
+                'tone' => 'neutral',
+            ];
+        }
+
+        if (! $canViewFinance) {
+            $reminders[] = [
+                'key' => 'finance-restricted',
+                'title' => 'Finance ledger restricted',
+                'description' => 'Ledger income, offering batches, and expenses require finance access.',
                 'href' => null,
                 'tone' => 'neutral',
             ];

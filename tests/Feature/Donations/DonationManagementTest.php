@@ -1,11 +1,14 @@
 <?php
 
 use App\DonationPaymentMethod;
-use App\RoleName;
+use App\FinanceTransactionDirection;
 use App\Models\Donation;
+use App\Models\FinanceTransaction;
 use App\Models\Fund;
 use App\Models\Member;
+use App\Models\OfferingBatch;
 use App\Models\User;
+use App\RoleName;
 use Database\Seeders\AccessControlSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -72,6 +75,50 @@ test('finance staff can review donations and giving summaries', function () {
             ->has('dateSummaries', 2)
             ->where('admin.can.donations', true)
             ->where('admin.can.manageDonations', true));
+});
+
+test('giving summaries include anonymous offering batches', function () {
+    $finance = User::factory()->create();
+    $finance->assignRole(RoleName::Finance);
+
+    $fund = Fund::factory()->create([
+        'name' => 'Tithes',
+        'sort_order' => 10,
+    ]);
+
+    Donation::factory()->create([
+        'fund_id' => $fund->id,
+        'amount' => 500,
+        'given_at' => '2026-04-10',
+        'payment_method' => DonationPaymentMethod::Online->value,
+    ]);
+    $transaction = FinanceTransaction::factory()->income()->create([
+        'fund_id' => $fund->id,
+        'amount' => 750,
+        'transaction_date' => '2026-04-10',
+        'direction' => FinanceTransactionDirection::Income->value,
+        'payment_method' => DonationPaymentMethod::Cash->value,
+    ]);
+    OfferingBatch::factory()->create([
+        'finance_transaction_id' => $transaction->id,
+        'fund_id' => $fund->id,
+        'amount' => 750,
+        'service_date' => '2026-04-10',
+        'payment_method' => DonationPaymentMethod::Cash->value,
+    ]);
+
+    $this->actingAs($finance);
+
+    $this->get(route('donations.index'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('counts.donations', 1)
+            ->where('counts.offeringBatches', 1)
+            ->where('counts.totalAmountDisplay', 'PHP 1,250.00')
+            ->where('fundTotals.0.offeringBatchCount', 1)
+            ->where('fundTotals.0.totalAmountDisplay', 'PHP 1,250.00')
+            ->where('dateSummaries.0.offeringBatchCount', 1)
+            ->where('dateSummaries.0.totalAmountDisplay', 'PHP 1,250.00'));
 });
 
 test('non finance roles are blocked from donation routes', function () {

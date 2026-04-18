@@ -42,6 +42,8 @@ enum RoleName: string
                 PermissionName::ManageMinistries,
                 PermissionName::ViewDonations,
                 PermissionName::ManageDonations,
+                PermissionName::ViewFinance,
+                PermissionName::ManageFinance,
                 PermissionName::ViewAccess,
                 PermissionName::ManageStaffUsers,
                 PermissionName::ManageRoles,
@@ -51,6 +53,8 @@ enum RoleName: string
                 PermissionName::ViewDashboard,
                 PermissionName::ViewDonations,
                 PermissionName::ManageDonations,
+                PermissionName::ViewFinance,
+                PermissionName::ManageFinance,
             ],
             self::MinistryLeader => [
                 PermissionName::ViewDashboard,
