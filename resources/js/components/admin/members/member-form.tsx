@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { profilePhotoUrl } from '@/lib/profile-photo';
 import { cn } from '@/lib/utils';
 import type {
     HouseholdOption,
@@ -35,22 +36,6 @@ const maritalStatusOptions = [
 ];
 
 const fieldValue = (value: string | null | undefined) => value ?? '';
-
-const photoUrl = (path: string | null | undefined) => {
-    if (!path) {
-        return undefined;
-    }
-
-    if (
-        path.startsWith('http') ||
-        path.startsWith('/') ||
-        path.startsWith('blob:')
-    ) {
-        return path;
-    }
-
-    return `/storage/${path}`;
-};
 
 type MemberFormProps = {
     title: string;
@@ -166,7 +151,7 @@ export function MemberForm({
 
     const avatarFallback =
         `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || 'M';
-    const avatarSrc = photoPreview ?? photoUrl(member?.profilePhoto);
+    const avatarSrc = photoPreview ?? profilePhotoUrl(member?.profilePhoto);
 
     const openPhotoPicker = () => photoInputRef.current?.click();
 

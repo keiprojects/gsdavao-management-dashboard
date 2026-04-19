@@ -1,6 +1,6 @@
 # Church Admin Dashboard Architecture
 
-**Version:** 2.1  
+**Version:** 2.2
 **Last Updated:** April 18, 2026  
 **Stack:** Laravel 13 + Inertia v3 + React 19 + TypeScript + Tailwind 4 + Fortify + Wayfinder + Boost
 
@@ -80,6 +80,7 @@ The repository now includes the Phase 1 church-admin shell built on top of the L
 - finance ledger list, create, detail, Sunday offering batch, and expense recording workflows
 - finance summary action with income, expense, net movement, giving, fund, category, and date-window aggregates
 - role-aware finance sidebar visibility and dashboard finance metric restrictions
+- account avatar uploads and member profile photos stored through the public disk media convention
 - shared admin empty-state component used across major low-data module lists
 - full feature test database refresh baseline with broad Pest regression coverage passing
 - shared sidebar and layout components
@@ -124,6 +125,12 @@ The next post-v1 module set is now implemented:
 2. Sunday offering batch tracking
 3. Expense recording
 4. Finance dashboard summaries
+
+The next post-v1 feature update is now implemented:
+
+1. Account avatar uploads
+2. Member profile photo regression hardening
+3. Local Proxmox media persistence and backup guidance
 
 ### Primary Users
 
@@ -687,6 +694,14 @@ This is a planning-level model outline, not final schema.
 - Prefer explicit foreign keys over inferred links.
 - Keep v1 schema optimized for operational clarity rather than theoretical flexibility.
 
+### Profile Media Storage Direction
+
+Profile photos should use Laravel-managed local storage for the Proxmox self-host. Store account and member profile photos on the `public` disk under `storage/app/public/profile-photos`, save the relative disk path in `profile_photo`, and serve files through the public `/storage/...` symlink.
+
+Deployment must run `php artisan storage:link`, set `APP_URL` to the public application URL, and persist `storage/app/public` across releases. The Proxmox VM backup plan must include `storage/app/public` so uploaded photos survive deploys, restores, and application rebuilds.
+
+Application validation should keep profile photos at 2MB unless a later story changes the product limit. PHP and reverse-proxy upload limits should be configured above that limit, such as 8MB, so valid requests are rejected by Laravel validation instead of infrastructure.
+
 ---
 
 ## Page Prop And UI Contract Standards
@@ -701,6 +716,12 @@ Locking prop shape conventions early reduces churn between stories.
 - table filters
 - pagination meta
 - flash/status messages
+
+### Profile Media Contracts
+
+- `profile_photo` stores a relative disk path such as `profile-photos/example.jpg`, not a fully qualified URL.
+- Frontend account and member avatars should render through a shared avatar/photo URL convention instead of scattering raw `/storage/...` path construction across components.
+- Existing external URL values may remain readable for legacy factory or seed data, but new uploads should use the local `public` disk path.
 
 ### Dashboard Prop Categories
 
@@ -980,6 +1001,12 @@ This section mirrors the roadmap at a high level.
 - anonymous Sunday offering batch totals
 - expense recording and review
 - finance dashboard summaries
+
+### Phase 11: Self-Hosted Media And Profile Photos
+
+- account avatar uploads
+- member profile photo regression coverage
+- Proxmox local-disk media persistence and backup notes
 
 ---
 

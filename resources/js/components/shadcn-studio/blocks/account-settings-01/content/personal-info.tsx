@@ -1,10 +1,6 @@
 import { Transition } from '@headlessui/react';
 import { Form, Link, usePage } from '@inertiajs/react';
-import {
-    ImageIcon,
-    TrashIcon,
-    UploadCloudIcon,
-} from 'lucide-react';
+import { ImageIcon, TrashIcon, UploadCloudIcon } from 'lucide-react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
@@ -20,6 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { profilePhotoUrl } from '@/lib/profile-photo';
 import { send } from '@/routes/verification';
 
 const countries = [
@@ -61,6 +58,8 @@ const PersonalInfo = ({
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
+    const avatarSrc =
+        preview ?? auth.user.avatar ?? profilePhotoUrl(auth.user.profile_photo);
 
     useEffect(() => {
         if (!file) {
@@ -92,8 +91,8 @@ const PersonalInfo = ({
             return;
         }
 
-        if (selectedFile.size > 1024 * 1024) {
-            window.alert('File must be smaller than 1MB.');
+        if (selectedFile.size > 2 * 1024 * 1024) {
+            window.alert('File must be smaller than 2MB.');
             event.currentTarget.value = '';
 
             return;
@@ -150,10 +149,10 @@ const PersonalInfo = ({
                                         }}
                                         className="flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed hover:opacity-95"
                                     >
-                                        {preview ? (
+                                        {avatarSrc ? (
                                             <img
-                                                src={preview}
-                                                alt="Avatar preview"
+                                                src={avatarSrc}
+                                                alt={auth.user.name}
                                                 className="h-full w-full object-cover"
                                             />
                                         ) : (
@@ -164,6 +163,8 @@ const PersonalInfo = ({
                                     <div className="flex items-center gap-2">
                                         <input
                                             ref={inputRef}
+                                            id="profile_photo"
+                                            name="profile_photo"
                                             type="file"
                                             accept="image/*"
                                             className="hidden"
@@ -189,8 +190,9 @@ const PersonalInfo = ({
                                     </div>
                                 </div>
                                 <p className="text-sm text-muted-foreground">
-                                    Pick a photo up to 1MB.
+                                    Pick a photo up to 2MB.
                                 </p>
+                                <InputError message={errors.profile_photo} />
                             </div>
 
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -249,7 +251,7 @@ const PersonalInfo = ({
                                         >
                                             <SelectValue placeholder="Select country" />
                                         </SelectTrigger>
-                                        <SelectContent className="max-h-100 [&_*[role=option]>span>svg]:shrink-0 [&_*[role=option]>span>svg]:text-muted-foreground/80 [&_*[role=option]>span]:right-2 [&_*[role=option]>span]:left-auto [&_*[role=option]>span]:flex [&_*[role=option]>span]:items-center [&_*[role=option]>span]:gap-2 [&_*[role=option]]:pr-8 [&_*[role=option]]:pl-2">
+                                        <SelectContent className="max-h-100 [&_*[role=option]]:pr-8 [&_*[role=option]]:pl-2 [&_*[role=option]>span]:right-2 [&_*[role=option]>span]:left-auto [&_*[role=option]>span]:flex [&_*[role=option]>span]:items-center [&_*[role=option]>span]:gap-2 [&_*[role=option]>span>svg]:shrink-0 [&_*[role=option]>span>svg]:text-muted-foreground/80">
                                             {countries.map((country) => (
                                                 <SelectItem
                                                     key={country.value}

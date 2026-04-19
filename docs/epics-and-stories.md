@@ -1,6 +1,6 @@
 # Epics And Stories
 
-**Version:** 1.8  
+**Version:** 1.9
 **Last Updated:** April 18, 2026
 
 ---
@@ -21,6 +21,7 @@
 12. [Epic 8: Hardening Auditability And Operational Polish](#epic-8-hardening-auditability-and-operational-polish)
 13. [Epic 9: Ministries And Volunteer Scheduling](#epic-9-ministries-and-volunteer-scheduling)
 14. [Epic 10: Church Finance Ledger And Sunday Offering Tracking](#epic-10-church-finance-ledger-and-sunday-offering-tracking)
+15. [Epic 11: Self-Hosted Media And Profile Photos](#epic-11-self-hosted-media-and-profile-photos)
 
 ---
 
@@ -92,6 +93,10 @@ Every implementation task should map back to a story in this file. If the work d
 ### Phase 10: Finance Ledger And Offering Tracking
 
 - Epic 10
+
+### Phase 11: Self-Hosted Media
+
+- Epic 11
 
 ---
 
@@ -1077,3 +1082,46 @@ Every implementation task should map back to a story in this file. If the work d
   - finance aggregate tests
   - dashboard feature tests
   - `npm run build`
+
+---
+
+## Epic 11: Self-Hosted Media And Profile Photos
+
+**Goal:** make real profile photo uploads reliable for a Proxmox self-host using Laravel-managed local storage.
+
+**Entry condition:** member profile photo uploads exist, account profile photos are stored as profile metadata, and the app is being prepared for self-hosted deployment.
+**Exit condition:** account and member profile photos use one documented public-disk media pattern with deployment and backup expectations recorded.
+
+### E11-S01: Support Real Profile Photo Uploads
+
+- Status: Done
+- Objective: Support real uploaded account avatars while preserving the existing member profile photo upload flow.
+- Problem this solves: self-hosted staff need uploaded people photos to persist across deployments, render consistently, and be covered by backups on the Proxmox VM.
+- In scope:
+  - account avatar uploads from profile settings
+  - existing member profile photo upload behavior
+  - Laravel `public` disk storage under `profile-photos`
+  - Proxmox VM local-disk persistence and backup expectations for uploaded photos
+  - deployment notes for `php artisan storage:link`, `APP_URL`, and upload size limits
+- Out of scope:
+  - NAS-mounted media storage
+  - S3-compatible object storage or MinIO
+  - image cropping, resizing, or optimization pipelines
+  - attachment uploads outside profile photos
+- Dependencies:
+  - E03-S02
+  - existing settings profile flow
+- Acceptance criteria:
+  - users can upload real account avatars
+  - members continue to support real profile photos
+  - uploaded files are stored on the `public` disk and rendered through `/storage/...`
+  - old local account photos are deleted when replaced
+  - tests cover valid uploads, invalid files, oversized files, and storage assertions
+- Deliverables:
+  - account profile photo upload support
+  - shared profile photo storage/display convention
+  - self-hosted local media deployment notes
+- Required verification:
+  - `php artisan test --compact tests/Feature/Settings/ProfileUpdateTest.php`
+  - `php artisan test --compact tests/Feature/Members/MemberManagementTest.php`
+  - `vendor/bin/pint --dirty --format agent` after PHP changes

@@ -2,7 +2,7 @@ export type User = {
     id: number;
     name: string;
     email: string;
-    avatar?: string;
+    avatar: string | null;
     profile_photo: string | null;
     address: string | null;
     city_municipality: string | null;

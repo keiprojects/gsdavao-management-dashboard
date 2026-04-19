@@ -28,6 +28,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { profilePhotoUrl } from '@/lib/profile-photo';
 import { show as householdsShow } from '@/routes/households';
 import { edit as membersEdit, show as membersShow } from '@/routes/members';
 import type { MemberListItem } from '@/types';
@@ -35,18 +36,6 @@ import type { MemberListItem } from '@/types';
 type DataTableDemoProps = {
     members: MemberListItem[];
     canManageMembers: boolean;
-};
-
-const memberPhotoUrl = (path: string | null) => {
-    if (!path) {
-        return undefined;
-    }
-
-    if (path.startsWith('http') || path.startsWith('/')) {
-        return path;
-    }
-
-    return `/storage/${path}`;
 };
 
 const memberInitials = (fullName: string) => {
@@ -114,7 +103,7 @@ const getColumns = (canManageMembers: boolean): ColumnDef<MemberListItem>[] => [
                 <div className="flex min-w-56 items-center gap-3">
                     <Avatar className="size-10 rounded-lg shadow-sm">
                         <AvatarImage
-                            src={memberPhotoUrl(member.profilePhoto)}
+                            src={profilePhotoUrl(member.profilePhoto)}
                             alt={member.fullName}
                             className="object-cover"
                         />

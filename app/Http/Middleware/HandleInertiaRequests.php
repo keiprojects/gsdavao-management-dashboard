@@ -44,12 +44,28 @@ class HandleInertiaRequests extends Middleware
                 ? 'Church Admin Dashboard'
                 : config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user() ? [
+                    ...$request->user()->toArray(),
+                    'avatar' => $this->profilePhotoUrl($request->user()->profile_photo),
+                ] : null,
             ],
             'admin' => [
                 'can' => $buildAdminCapabilities->handle($request->user()),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    private function profilePhotoUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http') || str_starts_with($path, '/') || str_starts_with($path, 'blob:')) {
+            return $path;
+        }
+
+        return '/storage/'.$path;
     }
 }

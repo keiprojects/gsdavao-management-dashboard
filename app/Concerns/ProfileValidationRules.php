@@ -17,7 +17,7 @@ trait ProfileValidationRules
         return [
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
-            'profile_photo' => ['nullable', 'string', 'max:2048'],
+            'profile_photo' => ['nullable', 'image', 'max:2048'],
             'address' => ['nullable', 'string', 'max:2000'],
             'city_municipality' => ['nullable', 'string', 'max:255'],
             'province' => ['nullable', 'string', 'max:255'],

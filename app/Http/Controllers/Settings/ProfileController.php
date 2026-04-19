@@ -8,7 +8,9 @@ use App\Http\Requests\Settings\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,15 +32,39 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $validated = $request->validated();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if (! $request->hasFile('profile_photo')) {
+            unset($validated['profile_photo']);
         }
 
-        $request->user()->save();
+        $photo = $request->file('profile_photo');
+
+        if ($photo instanceof UploadedFile) {
+            if ($this->isStoredProfilePhoto($user->profile_photo)) {
+                Storage::disk('public')->delete($user->profile_photo);
+            }
+
+            $validated['profile_photo'] = $photo->store('profile-photos', 'public');
+        }
+
+        $user->fill($validated);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
 
         return to_route('profile.edit');
+    }
+
+    private function isStoredProfilePhoto(?string $path): bool
+    {
+        return $path !== null
+            && ! str_starts_with($path, 'http')
+            && ! str_starts_with($path, '/');
     }
 
     /**
